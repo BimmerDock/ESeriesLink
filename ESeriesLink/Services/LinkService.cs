@@ -48,9 +48,13 @@ public sealed class LinkService : IDisposable
         }, dispatcher);
         adapterChange.Stop();
         NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
+        Ediabas = new EdiabasSync(this);
     }
 
     public IcomDirectory Directory { get; } = new();
+
+    /// <summary>Keeps the E-series EDIABAS pointed at the ICOM reserved here.</summary>
+    public EdiabasSync Ediabas { get; }
 
     public ActivityLog Activity { get; } = new();
 
@@ -139,8 +143,9 @@ public sealed class LinkService : IDisposable
         if (result.Success)
         {
             reservedAt[device.Key] = DateTimeOffset.UtcNow;
-            SetOwn(device, true);
+            // Logged first: what follows from it (EDIABAS set to this ICOM) comes after it in the activity log
             Activity.Add(Ui.ItemStatus.Ok, Localization.Loc.T("Activity.Reserved", name));
+            SetOwn(device, true);
         }
         else
         {
@@ -159,8 +164,8 @@ public sealed class LinkService : IDisposable
         if (result.Success)
         {
             reservedAt.Remove(device.Key);
-            SetOwn(device, false);
             Activity.Add(Ui.ItemStatus.Ok, Localization.Loc.T("Activity.Released", name));
+            SetOwn(device, false);
         }
         else
         {

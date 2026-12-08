@@ -23,6 +23,27 @@ public enum ExitReleaseAction
     Keep,
 }
 
+/// <summary>What happens when an ICOM is reserved but EDIABAS is set to another interface (Offline, K+DCAN, ENET cable).</summary>
+public enum EdiabasSwitchMode
+{
+    /// <summary>Ask on the ICOM's card (one click switches).</summary>
+    Ask,
+    /// <summary>Switch to ICOM without asking.</summary>
+    Automatic,
+    /// <summary>Leave the interface alone.</summary>
+    Never,
+}
+
+/// <summary>The interface EDIABAS had before the app switched it to ICOM, to restore it on release.</summary>
+public sealed class EdiabasRestoreData
+{
+    /// <summary>The ICOM the switch was made for.</summary>
+    public string DeviceKey { get; set; } = "";
+
+    /// <summary>Null: it was already ICOM (or unknown), so release sets Offline.</summary>
+    public BimmerDock.Ediabas.InterfaceKind? Previous { get; set; }
+}
+
 /// <summary>Saved size and position of the main window (device independent pixels).</summary>
 public sealed class WindowPlacementData
 {
@@ -67,6 +88,18 @@ public sealed class AppSettings
 
     /// <summary>The "still running in the notification area" notice was shown once.</summary>
     public bool TrayNoticeShown { get; set; }
+
+    /// <summary>Reserving an ICOM writes its address into the E-series EDIABAS (and keeps it current while reserved).</summary>
+    public bool EdiabasSync { get; set; } = true;
+
+    /// <summary>When EDIABAS is set to another interface while an ICOM is reserved.</summary>
+    public EdiabasSwitchMode EdiabasSwitch { get; set; } = EdiabasSwitchMode.Ask;
+
+    /// <summary>Releasing the ICOM sets EDIABAS back to the interface it had before (Offline if unknown).</summary>
+    public bool EdiabasRestoreOnRelease { get; set; } = true;
+
+    /// <summary>Set while the app switched EDIABAS to ICOM for a reservation (kept across restarts).</summary>
+    public EdiabasRestoreData? EdiabasRestore { get; set; }
 
     /// <summary>Also search on virtual adapters (VMware, VirtualBox, Hyper-V, VPN), e.g. for an ICOM shared into a VM.</summary>
     public bool SearchVirtualAdapters { get; set; }

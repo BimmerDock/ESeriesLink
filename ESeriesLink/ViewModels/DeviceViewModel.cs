@@ -58,6 +58,9 @@ public sealed class DeviceViewModel : ObservableObject
         CopyAddressCommand = new RelayCommand(() => Copy(Device.Address.ToString()));
         CopyVinCommand = new RelayCommand(() => Copy(Device.Vin), () => Device.Vin != null);
         ToggleDetailsCommand = new RelayCommand(() => ShowDetails = !ShowDetails);
+        SwitchEdiabasCommand = new RelayCommand(() => link.Ediabas.SwitchToIcom(Device));
+        AlwaysSwitchEdiabasCommand = new RelayCommand(() => link.Ediabas.SwitchAlways(Device));
+        DeclineEdiabasCommand = new RelayCommand(() => link.Ediabas.Decline(Device));
 
         link.Activity.Add(ItemStatus.Info, Loc.T("Activity.Found", LinkService.Describe(device), device.Address, ViaText));
     }
@@ -232,6 +235,17 @@ public sealed class DeviceViewModel : ObservableObject
     public ICommand CopyVinCommand { get; }
 
     public ICommand ToggleDetailsCommand { get; }
+
+    /// <summary>The ICOM is ours, but EDIABAS is set to another interface: the question on the card, or null.</summary>
+    public string? EdiabasQuestion => link.Ediabas.Question == Device
+        ? Loc.T("Ediabas.Question", EdiabasSync.InterfaceName(link.Ediabas.QuestionInterface))
+        : null;
+
+    public ICommand SwitchEdiabasCommand { get; }
+
+    public ICommand AlwaysSwitchEdiabasCommand { get; }
+
+    public ICommand DeclineEdiabasCommand { get; }
 
     /// <summary>New answers arrived, or a round passed: everything is shown again, and what changed is logged.</summary>
     public void Refresh()

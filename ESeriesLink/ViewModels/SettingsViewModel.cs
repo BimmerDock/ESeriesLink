@@ -80,6 +80,54 @@ public sealed class SettingsViewModel : PageViewModel
         set { if (value) SetExit(ExitReleaseAction.Keep); }
     }
 
+    public bool EdiabasSync
+    {
+        get => AppSettings.Current.EdiabasSync;
+        set
+        {
+            AppSettings.Current.EdiabasSync = value;
+            AppSettings.Save();
+            OnPropertyChanged(nameof(EdiabasSync));
+        }
+    }
+
+    public bool EdiabasAsk
+    {
+        get => AppSettings.Current.EdiabasSwitch == EdiabasSwitchMode.Ask;
+        set { if (value) SetEdiabasSwitch(EdiabasSwitchMode.Ask); }
+    }
+
+    public bool EdiabasAutomatic
+    {
+        get => AppSettings.Current.EdiabasSwitch == EdiabasSwitchMode.Automatic;
+        set { if (value) SetEdiabasSwitch(EdiabasSwitchMode.Automatic); }
+    }
+
+    public bool EdiabasNever
+    {
+        get => AppSettings.Current.EdiabasSwitch == EdiabasSwitchMode.Never;
+        set { if (value) SetEdiabasSwitch(EdiabasSwitchMode.Never); }
+    }
+
+    public bool EdiabasRestore
+    {
+        get => AppSettings.Current.EdiabasRestoreOnRelease;
+        set
+        {
+            AppSettings.Current.EdiabasRestoreOnRelease = value;
+            AppSettings.Save();
+        }
+    }
+
+    void SetEdiabasSwitch(EdiabasSwitchMode mode)
+    {
+        AppSettings.Current.EdiabasSwitch = mode;
+        AppSettings.Save();
+        OnPropertyChanged(nameof(EdiabasAsk));
+        OnPropertyChanged(nameof(EdiabasAutomatic));
+        OnPropertyChanged(nameof(EdiabasNever));
+    }
+
     public bool CloseToTray
     {
         get => AppSettings.Current.CloseToTray;

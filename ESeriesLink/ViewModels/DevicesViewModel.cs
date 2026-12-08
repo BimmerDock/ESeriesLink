@@ -23,6 +23,7 @@ public sealed class DevicesViewModel : PageViewModel
         link.RoundDone += OnRound;
         link.AdaptersChanged += () => OnPropertyChanged(string.Empty);
         link.OwnershipChanged += OnChanged;
+        link.Ediabas.QuestionChanged += OnChanged;
 
         ToggleSearchCommand = new RelayCommand(() =>
         {

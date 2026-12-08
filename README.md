@@ -60,6 +60,12 @@ it and whether its battery is fit for coding.
 - **Other devices on the network**: SSS servers, OPS / OPPS interfaces, Radiohead heads and the PC services of workshop
   machines (SSH, VNC, LDAP…) that answer the same search are listed below the ICOMs with all their attributes, like in
   the ITool Radar (shown only, they cannot be reserved).
+- **EDIABAS follows the ICOM** (E-series mode only): reserving an ICOM writes its address into EDIABAS (`Rplus.ini`, or
+  `[XEthernet]` for ENET through the ICOM) and keeps it current; if EDIABAS is set to Offline, K+DCAN or an ENET cable,
+  the ICOM's card asks whether to switch it to ICOM (or does it every time, see *Settings*); releasing the ICOM sets the
+  previous interface back (Offline if there was none). Every change is backed up to `C:\ProgramData\BimmerDock\Backups`
+  first, with the same code as the [ESeries Switch](https://github.com/BimmerDock/ESeriesSwitch)
+  ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)).
 - **Diagnostic report** (*Settings → Troubleshooting*): one text file with the raw answers of every device, the network
   adapters, the recent activity and the log, to send when something does not work.
 - **English and Hungarian**, light and dark theme, update notification, single portable `.exe`, no administrator rights,
@@ -127,7 +133,7 @@ warranty of any kind.
 ## Changelog
 
 - **0.3.0** (in progress): other SLP devices of the network (SSS, OPS / OPPS, Radiohead, workshop PC services) are listed
-  below the ICOMs
+  below the ICOMs; EDIABAS follows the reserved ICOM (address, switch to ICOM, restore on release)
 - **0.2.0**: the holder of another program's reservation is shown (*Reserved: ISTA*), with no button for a reservation only
   that program can release; a reservation remembered as yours is dropped when the ICOM names another holder; diagnostic report
   under *Settings → Troubleshooting*; battery voltage graph of the last 10 minutes; notification area icon with a

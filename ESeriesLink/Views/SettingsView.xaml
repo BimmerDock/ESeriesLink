@@ -58,6 +58,25 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:T Settings.Ediabas}"/>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Text="{l:T Settings.Ediabas.Text}"/>
+                    <CheckBox Margin="0,12,0,0" IsChecked="{Binding EdiabasSync}">
+                        <TextBlock TextWrapping="Wrap" Text="{l:T Settings.Ediabas.Sync}"/>
+                    </CheckBox>
+                    <StackPanel Margin="28,10,0,0" IsEnabled="{Binding EdiabasSync}">
+                        <TextBlock Text="{l:T Settings.Ediabas.Switch}"/>
+                        <RadioButton GroupName="EdiabasSwitch" Margin="0,8,0,0" Content="{l:T Settings.Ediabas.Ask}" IsChecked="{Binding EdiabasAsk}"/>
+                        <RadioButton GroupName="EdiabasSwitch" Margin="0,8,0,0" Content="{l:T Settings.Ediabas.Automatic}" IsChecked="{Binding EdiabasAutomatic}"/>
+                        <RadioButton GroupName="EdiabasSwitch" Margin="0,8,0,0" Content="{l:T Settings.Ediabas.Never}" IsChecked="{Binding EdiabasNever}"/>
+                        <CheckBox Margin="0,12,0,0" IsChecked="{Binding EdiabasRestore}">
+                            <TextBlock TextWrapping="Wrap" Text="{l:T Settings.Ediabas.Restore}"/>
+                        </CheckBox>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:T Settings.Data}"/>
             <Border Style="{StaticResource CardStyle}">
                 <Grid>

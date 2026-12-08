@@ -38,6 +38,10 @@ public static class DiagnosticReport
         Line(text, "Manual addresses", settings.ManualAddresses.Count == 0 ? "-" : string.Join(", ", settings.ManualAddresses));
         Line(text, "On exit", settings.ExitRelease.ToString());
         Line(text, "Own reservations", settings.OwnReservations.Count == 0 ? "-" : string.Join(", ", settings.OwnReservations));
+        Line(text, "EDIABAS automation", settings.EdiabasSync
+            ? $"on, other interface: {settings.EdiabasSwitch}, restore on release: {(settings.EdiabasRestoreOnRelease ? "yes" : "no")}"
+            : "off");
+        Line(text, "EDIABAS state", link.Ediabas.Describe());
 
         Section(text, "Network adapters (IPv4, up)");
         var searched = link.Adapters.Select(a => a.ToString()).ToHashSet();

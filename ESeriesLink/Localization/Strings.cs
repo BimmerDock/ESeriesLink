@@ -12,7 +12,7 @@ static partial class Strings
     public static IReadOnlyDictionary<string, (string En, string Hu)> Table => table ??= Build();
 
     public static IEnumerable<(string Key, string En, string Hu)> All =>
-        new[] { Shell, Devices, Activity, Network, Settings, About }.SelectMany(entries => entries);
+        new[] { Shell, Devices, Ediabas, Activity, Network, Settings, About }.SelectMany(entries => entries);
 
     static Dictionary<string, (string En, string Hu)> Build()
     {
