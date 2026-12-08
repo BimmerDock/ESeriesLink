@@ -1,0 +1,18 @@
+# Build output (the published exe also goes here: bin\publish)
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio / per-user files
+.vs/
+*.user
+*.suo
+*.rsuser
+
+# Test results
+TestResults/
+
+# Real device and vehicle data (VINs, serial numbers) – never published
+*.slpdump.json
+
+# Other
+*.log

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ESeriesLink.Core/ESeriesLink.Core.csproj" />
+  <Project Path="ESeriesLink.Simulator/ESeriesLink.Simulator.csproj" />
+  <Project Path="ESeriesLink.Tests/ESeriesLink.Tests.csproj" />
+  <Project Path="ESeriesLink/ESeriesLink.csproj" />
+</Solution>

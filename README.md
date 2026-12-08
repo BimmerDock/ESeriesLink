@@ -1,0 +1,118 @@
+<p align="center">
+  <img src="ESeriesLink/Assets/icon_256.png" width="112" alt="ESeries Link icon">
+</p>
+
+<h1 align="center">ESeries Link</h1>
+
+<p align="center">
+  <b>Find, check, reserve and release BMW ICOM and ICOM Next interfaces for the E-series tools, in a modern Windows 11 app.</b>
+</p>
+
+<p align="center">
+  Made by <a href="https://bimmerdock.com"><b>BimmerDock</b></a> · <a href="https://bimmerdock.com">bimmerdock.com</a>
+</p>
+
+<p align="center">
+  🇭🇺 <a href="README.hu.md">Magyar leírás / Hungarian README</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="ESeries Link: an ICOM Next with the car's VIN and battery voltage, reserved for the E-series tools">
+</p>
+
+---
+
+## Why
+
+An ICOM is a network interface: before INPA, NCS Expert, Tool32 or WinKFP can talk to the car through it, the ICOM has to be
+**reserved**, and when you are done it has to be **released**, or no other program or PC can use it. With the legacy
+"Standard Tools" this is the job of the ITool Radar, an old Java program that shows one row per service and IP address,
+does not recognise the ICOM Next's vehicle service and so never shows its VIN or battery voltage.
+
+**ESeries Link** does the same job with one card per interface: what it is, where it is, whether it is free, which car is on
+it and whether its battery is fit for coding.
+
+> On F, G and newer series cars ISTA+, E-Sys and similar tools reserve the ICOM themselves; ESeries Link is for the E-series
+> tools that rely on a reservation made beforehand.
+
+## Features
+
+- **Finds every ICOM** on the PC's networks within seconds and keeps the list live (a search round every 1.5 seconds), also
+  for an ICOM that gets a new IP address after a restart.
+- **One card per interface**: model, serial number, IP address, network adapter, MAC address, firmware, EDIABAS channels.
+- **The car on the OBD socket**: VIN, battery voltage (KL30) and ignition (KL15), DoIP, gateway.
+- **Battery check**: green from 12.5 V, yellow below 12.5 V (coding is risky, programming needs a charger), red below 12.0 V.
+- **Reserve and release** with one click, compatible with the ITool Radar. Reservations of another program or PC are shown
+  as such, and the app remembers which reservations are yours, even after a restart.
+- **Never forgets an ICOM reserved**: on exit it asks whether to release the ones you reserved (or always releases / keeps
+  them, as you choose).
+- **Network page**: which adapters are searched, the ICOM network (169.254.x.x) at a glance, virtual adapters (VMware,
+  VirtualBox, Hyper-V) left out unless you want them, addresses to ask directly for an ICOM behind a router or VPN, and a
+  checklist for when an ICOM is not found.
+- **Activity page**: what was found, reserved, released or went wrong, with copy and log files.
+- **Every raw attribute** the ICOM sends, under *Details*.
+- **English and Hungarian**, light and dark theme, update notification, single portable `.exe`, no administrator rights,
+  no Java, no installation.
+
+## Requirements
+
+- Windows 10 or 11, 64-bit.
+- A BMW ICOM Next, or an original ICOM (A/B/C), connected by network cable or Wi-Fi.
+
+> Support for the original ICOM (A/B/C) follows the same protocol but has not been tested on a real device yet. Reports are
+> welcome.
+
+## Download and usage
+
+1. Download `ESeriesLink.exe` from the [latest release](https://github.com/BimmerDock/ESeriesLink/releases/latest) and start it.
+2. Connect the ICOM to the car and to the PC. Within about a minute Windows gives the adapter an automatic 169.254.x.x
+   address and the ICOM appears.
+3. Check the battery voltage, then click **Reserve**.
+4. Start INPA, NCS Expert, Tool32 or WinKFP.
+5. When you are done, click **Release** (or let the app do it when it closes).
+
+## How it works
+
+- **Search**: SLP version 2 (RFC 2608), like the ITool Radar. A *service type request* goes to the multicast group
+  `239.255.255.253` and the subnet broadcast on UDP port 427 of every adapter; every answering device is then asked for the
+  attributes of its services.
+- **Services**: `bmw-vci` is the reservation (nVM) service with the EDIABAS channels; `ivm.connector` (ICOM Next) or
+  `ivm.agent` (ICOM) is the vehicle service with the VIN, the voltages and the firmware. The two are shown as one interface,
+  matched by MAC address.
+- **Reservation**: an HTTP `POST` to the ICOM's nVM service (TCP port 5302) with the same request the ITool Radar sends
+  (owner `EXPERT`), so either program can release a reservation of the other. A reservation of ISTA or E-Sys can only be
+  released there.
+- Settings and log files are in `%LOCALAPPDATA%\ESeriesLink`.
+
+## Development
+
+```
+ESeriesLink.Core        SLP client, ICOM model, nVM client (net10.0, no Windows dependency)
+ESeriesLink             WPF app (.NET 10, Fluent theme)
+ESeriesLink.Simulator   a simulated ICOM Next / ICOM on the local network, for work without a device
+ESeriesLink.Tests       xUnit tests, including discovery and reservation against the simulator
+```
+
+```powershell
+dotnet test ESeriesLink.Tests/ESeriesLink.Tests.csproj
+dotnet run --project ESeriesLink.Simulator -- --help
+dotnet run --project ESeriesLink
+```
+
+The simulator answers the search like a real ICOM Next (or `--legacy`: an original ICOM) and accepts reservations; keys
+change its state while it runs (car on/off, ignition, voltage, a reservation by "ISTA").
+
+> Never commit traces, screenshots or attribute dumps of real cars or devices: they contain VINs, serial numbers and MAC
+> addresses. The tests and the simulator use invented ones.
+
+## License
+
+[MIT](LICENSE) © 2026 [BimmerDock](https://bimmerdock.com)
+
+Not affiliated with, endorsed or supported by BMW AG. BMW, ICOM, ISTA, E-Sys, EDIABAS, INPA, NCS Expert, Tool32, WinKFP and
+ITool Radar are trademarks of their respective owners. Use at your own risk; the software is provided "as is", without
+warranty of any kind.
+
+## Changelog
+
+- **0.1.0**: first preview: discovery, device cards with car and battery, reserve / release, network and activity pages

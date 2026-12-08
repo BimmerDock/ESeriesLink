@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:ESeriesLink.ViewModels"
+                    xmlns:views="clr-namespace:ESeriesLink.Views">
+
+    <!-- Navigation entry: icon, and the title when the pane is expanded -->
+    <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type vm:NavItem}">
+        <Grid ToolTip="{Binding Title}" Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="40"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource GlyphStyle}" Text="{Binding Glyph}"/>
+            <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" Margin="4,0,8,0"
+                       TextTrimming="CharacterEllipsis"
+                       Visibility="{Binding DataContext.ShowNavigationLabels, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
+        </Grid>
+    </DataTemplate>
+
+    <!-- Pages -->
+    <DataTemplate DataType="{x:Type vm:DevicesViewModel}">
+        <views:DevicesView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:NetworkViewModel}">
+        <views:NetworkView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ActivityViewModel}">
+        <views:ActivityView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+        <views:SettingsView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:AboutViewModel}">
+        <views:AboutView/>
+    </DataTemplate>
+</ResourceDictionary>

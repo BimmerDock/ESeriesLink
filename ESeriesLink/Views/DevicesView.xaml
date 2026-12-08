@@ -1,0 +1,437 @@
+<UserControl x:Class="ESeriesLink.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:l="clr-namespace:ESeriesLink.Localization"
+             xmlns:vm="clr-namespace:ESeriesLink.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DevicesViewModel}">
+    <UserControl.Resources>
+
+        <!-- A label above its value -->
+        <Style x:Key="ValueStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Margin" Value="0,2,0,12"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="MonoValueStyle" TargetType="TextBlock" BasedOn="{StaticResource ValueStyle}">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- The card of one ICOM -->
+        <DataTemplate x:Key="DeviceCardTemplate" DataType="{x:Type vm:DeviceViewModel}">
+            <Border Style="{StaticResource CardStyle}" Padding="0" Margin="0,0,0,12">
+                <Border.Resources>
+                    <Style TargetType="Border" x:Key="DeviceIconStyle">
+                        <Setter Property="Width" Value="48"/>
+                        <Setter Property="Height" Value="48"/>
+                        <Setter Property="CornerRadius" Value="10"/>
+                        <Setter Property="VerticalAlignment" Value="Top"/>
+                        <Setter Property="Background">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#A78BFA" Offset="0"/>
+                                    <GradientStop Color="#6D28D9" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsResponding}" Value="False">
+                                <Setter Property="Background" Value="{StaticResource SilentBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Resources>
+                <StackPanel>
+                    <!-- Header: icon, name, serial and address, state -->
+                    <Grid Margin="20,18,20,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource DeviceIconStyle}">
+                            <TextBlock Style="{StaticResource GlyphStyle}" FontSize="22" Foreground="White" Text="&#xE839;"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Title}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="13" Text="{Binding Serial}"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="·" Margin="8,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="13" Text="{Binding AddressText}"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource SubtleButtonStyle}" Padding="6,3" Margin="4,0,0,0"
+                                        Command="{Binding CopyAddressCommand}" ToolTip="{l:T Device.CopyAddress}">
+                                    <TextBlock Style="{StaticResource GlyphStyle}" FontSize="12" Text="&#xE8C8;"/>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                        <Border Grid.Column="2" Style="{StaticResource StatusChipStyle}" ToolTip="{Binding StatusHint}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                                         Fill="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}"/>
+                                <TextBlock Text="{Binding StatusText}" Margin="8,0,0,0" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Rectangle Height="1" Fill="{DynamicResource CardStrokeColorDefaultBrush}"/>
+
+                    <!-- Car and interface side by side -->
+                    <Grid Margin="20,16,20,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*"/>
+                            <ColumnDefinition Width="24"/>
+                            <ColumnDefinition Width="6*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- The car on the OBD socket -->
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CaptionStyle}" FontWeight="SemiBold" Text="{l:T Device.Car}" Margin="0,0,0,10"/>
+                            <StackPanel Visibility="{Binding HasVehicleInfo, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Device.Vin}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,12">
+                                    <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Text="{Binding Vin, TargetNullValue='–'}"/>
+                                    <Button Style="{StaticResource SubtleButtonStyle}" Padding="6,3" Margin="6,0,0,0"
+                                            Command="{Binding CopyVinCommand}" ToolTip="{l:T Device.CopyVin}"
+                                            Visibility="{Binding HasVin, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Style="{StaticResource GlyphStyle}" FontSize="12" Text="&#xE8C8;"/>
+                                    </Button>
+                                </StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="28"/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Device.Battery}"/>
+                                        <TextBlock Style="{StaticResource VoltageTextStyle}" Text="{Binding BatteryText}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Device.Ignition}"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <Ellipse Width="10" Height="10" VerticalAlignment="Center">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="{StaticResource SilentBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IgnitionOn}" Value="True">
+                                                                <Setter Property="Fill" Value="{StaticResource FreeBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                            <TextBlock Text="{Binding IgnitionText}" FontSize="13.5" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,10,0,12">
+                                    <Run Text="{l:T Device.DoIp}"/> <Run Text="{Binding DoIpText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                    <Run Text="  ·  "/>
+                                    <Run Text="{l:T Device.Gateway}"/> <Run Text="{Binding GatewayText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                </TextBlock>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,0,0,12" Text="{l:T Device.NoVehicleInfo}"
+                                       Visibility="{Binding HasVehicleInfo, Converter={StaticResource InverseBoolToVisibility}}"/>
+                        </StackPanel>
+
+                        <Rectangle Grid.Column="1" Width="1" HorizontalAlignment="Center" Margin="0,0,0,12"
+                                   Fill="{DynamicResource CardStrokeColorDefaultBrush}"/>
+
+                        <!-- The interface itself -->
+                        <Grid Grid.Column="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.ColumnSpan="3" Style="{StaticResource CaptionStyle}" FontWeight="SemiBold" Text="{l:T Device.Interface}" Margin="0,0,0,10"/>
+
+                            <StackPanel Grid.Row="1" Grid.ColumnSpan="3">
+                                <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Device.Adapter}"/>
+                                <TextBlock Style="{StaticResource ValueStyle}" Text="{Binding ViaText}" ToolTip="{Binding ViaText}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2">
+                                <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Device.Mac}"/>
+                                <TextBlock Style="{StaticResource MonoValueStyle}" Text="{Binding MacText, TargetNullValue='–'}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="2">
+                                <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Device.Channels}"/>
+                                <TextBlock Style="{StaticResource MonoValueStyle}" Text="{Binding ChannelsText}" ToolTip="{Binding IfhProtocol}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.ColumnSpan="3">
+                                <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Device.Firmware}"/>
+                                <TextBlock Style="{StaticResource MonoValueStyle}" Text="{Binding FirmwareText}" ToolTip="{Binding Description}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Battery warning: coding and programming need a charger -->
+                    <Border Margin="20,0,20,12" Visibility="{Binding VoltageWarning, Converter={StaticResource NullToVisibility}}">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource WarningBarStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsVoltageCritical}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource InfoBarErrorSeverityBackgroundBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE945;" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                            <TextBlock Grid.Column="1" Text="{Binding VoltageWarning}" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource ErrorBarStyle}" Margin="20,0,20,12"
+                            Visibility="{Binding Error, Converter={StaticResource NullToVisibility}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xEA39;" Margin="0,2,10,0" VerticalAlignment="Top"
+                                       Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Error}" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Border>
+
+                    <Rectangle Height="1" Fill="{DynamicResource CardStrokeColorDefaultBrush}"/>
+
+                    <!-- Actions -->
+                    <Grid Margin="20,12,14,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{DynamicResource AccentButtonStyle}" Command="{Binding ReserveCommand}" MinWidth="120">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE72E;"/>
+                                    <TextBlock Text="{l:T Device.Reserve}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding ReleaseCommand}" Margin="8,0,0,0" MinWidth="120">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE785;"/>
+                                    <TextBlock Text="{l:T Device.Release}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                            <ProgressBar IsIndeterminate="True" Width="48" Margin="14,0,0,0" VerticalAlignment="Center"
+                                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Style="{StaticResource SecondaryTextStyle}" FontSize="12.5" Margin="16,0,12,0"
+                                   VerticalAlignment="Center" Text="{Binding StatusHint}"/>
+                        <ToggleButton Grid.Column="2" IsChecked="{Binding ShowDetails}" Padding="10,5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{l:T Device.Details}"/>
+                                <TextBlock Style="{StaticResource GlyphStyle}" FontSize="10" Text="&#xE70D;" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </ToggleButton>
+                    </Grid>
+
+                    <!-- Every attribute the ICOM sent, per service -->
+                    <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="0,0,8,8" Padding="20,14"
+                            Visibility="{Binding ShowDetails, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl ItemsSource="{Binding Services}" Grid.IsSharedSizeScope="True">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ServiceGroup}">
+                                    <StackPanel Margin="0,0,0,10">
+                                        <TextBlock Margin="0,0,0,6">
+                                            <Run Text="{Binding Type, Mode=OneWay}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}"/>
+                                            <Run Text="{Binding Address, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                        </TextBlock>
+                                        <ItemsControl ItemsSource="{Binding Attributes}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:AttributeRow}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" SharedSizeGroup="AttrName"/>
+                                                            <ColumnDefinition/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Style="{StaticResource DetailLabelStyle}" Margin="0,1,20,1" Text="{Binding Name}"/>
+                                                        <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0"
+                                                                 Background="Transparent" Padding="0" MinHeight="0" FontSize="12"
+                                                                 FontFamily="{StaticResource MonoFont}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- Radar waves of the empty page -->
+        <Style x:Key="WaveStyle" TargetType="Ellipse">
+            <Setter Property="Width" Value="160"/>
+            <Setter Property="Height" Value="160"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="Stroke" Value="{StaticResource LinkBrush}"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="32,24,32,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+
+        <!-- Title and search state -->
+        <Grid MaxWidth="1100" HorizontalAlignment="Stretch">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{l:T Devices.Title}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Grid Width="10" Height="10" VerticalAlignment="Center" Margin="1,0,9,0">
+                        <Ellipse Fill="{StaticResource SilentBrush}"/>
+                        <Ellipse Fill="{StaticResource FreeBrush}" Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}">
+                            <Ellipse.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.25" Duration="0:0:0.75"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Ellipse.Triggers>
+                        </Ellipse>
+                    </Grid>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{Binding SearchText}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <Button Command="{Binding SearchNowCommand}" ToolTip="{l:T Devices.SearchNow.Tip}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE72C;"/>
+                        <TextBlock Text="{l:T Devices.SearchNow}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ToggleSearchCommand}" Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontSize="14">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource GlyphStyle}">
+                                    <Setter Property="Text" Value="&#xE768;"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSearching}" Value="True">
+                                            <Setter Property="Text" Value="&#xE769;"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Margin="8,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{l:T Devices.Resume}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSearching}" Value="True">
+                                            <Setter Property="Text" Value="{l:T Devices.Pause}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Why nothing can be found -->
+        <Border Grid.Row="1" Style="{StaticResource WarningBarStyle}" Margin="0,16,0,0" MaxWidth="1100"
+                Visibility="{Binding NetworkHint, Converter={StaticResource NullToVisibility}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE7BA;" Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding NetworkHint}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button Grid.Column="2" Margin="12,0,0,0" Content="{l:T Devices.OpenNetwork}" Command="{Binding OpenNetworkCommand}"/>
+            </Grid>
+        </Border>
+
+        <!-- Nothing found (yet) -->
+        <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80" MaxWidth="560"
+                    Visibility="{Binding HasDevices, Converter={StaticResource InverseBoolToVisibility}}">
+            <Grid Width="160" Height="160">
+                <Grid.Triggers>
+                    <EventTrigger RoutedEvent="Loaded">
+                        <BeginStoryboard>
+                            <Storyboard RepeatBehavior="Forever">
+                                <DoubleAnimation Storyboard.TargetName="Wave1" Storyboard.TargetProperty="RenderTransform.ScaleX" From="0.2" To="1" Duration="0:0:2.4"/>
+                                <DoubleAnimation Storyboard.TargetName="Wave1" Storyboard.TargetProperty="RenderTransform.ScaleY" From="0.2" To="1" Duration="0:0:2.4"/>
+                                <DoubleAnimation Storyboard.TargetName="Wave1" Storyboard.TargetProperty="Opacity" From="0.9" To="0" Duration="0:0:2.4"/>
+                                <DoubleAnimation Storyboard.TargetName="Wave2" Storyboard.TargetProperty="RenderTransform.ScaleX" From="0.2" To="1" Duration="0:0:2.4" BeginTime="0:0:0.8"/>
+                                <DoubleAnimation Storyboard.TargetName="Wave2" Storyboard.TargetProperty="RenderTransform.ScaleY" From="0.2" To="1" Duration="0:0:2.4" BeginTime="0:0:0.8"/>
+                                <DoubleAnimation Storyboard.TargetName="Wave2" Storyboard.TargetProperty="Opacity" From="0.9" To="0" Duration="0:0:2.4" BeginTime="0:0:0.8"/>
+                                <DoubleAnimation Storyboard.TargetName="Wave3" Storyboard.TargetProperty="RenderTransform.ScaleX" From="0.2" To="1" Duration="0:0:2.4" BeginTime="0:0:1.6"/>
+                                <DoubleAnimation Storyboard.TargetName="Wave3" Storyboard.TargetProperty="RenderTransform.ScaleY" From="0.2" To="1" Duration="0:0:2.4" BeginTime="0:0:1.6"/>
+                                <DoubleAnimation Storyboard.TargetName="Wave3" Storyboard.TargetProperty="Opacity" From="0.9" To="0" Duration="0:0:2.4" BeginTime="0:0:1.6"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </Grid.Triggers>
+                <Ellipse x:Name="Wave1" Style="{StaticResource WaveStyle}"><Ellipse.RenderTransform><ScaleTransform ScaleX="0.2" ScaleY="0.2"/></Ellipse.RenderTransform></Ellipse>
+                <Ellipse x:Name="Wave2" Style="{StaticResource WaveStyle}"><Ellipse.RenderTransform><ScaleTransform ScaleX="0.2" ScaleY="0.2"/></Ellipse.RenderTransform></Ellipse>
+                <Ellipse x:Name="Wave3" Style="{StaticResource WaveStyle}"><Ellipse.RenderTransform><ScaleTransform ScaleX="0.2" ScaleY="0.2"/></Ellipse.RenderTransform></Ellipse>
+                <Border Width="56" Height="56" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#A78BFA" Offset="0"/>
+                            <GradientStop Color="#6D28D9" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <TextBlock Style="{StaticResource GlyphStyle}" FontSize="26" Foreground="White" Text="&#xE839;"/>
+                </Border>
+            </Grid>
+            <TextBlock Text="{l:T Devices.Empty.Title}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Devices.Empty.Text}" TextAlignment="Center" Margin="0,8,0,0"/>
+            <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CaptionStyle}" FontWeight="SemiBold" Text="{l:T Devices.Empty.Checklist}" Margin="0,0,0,8"/>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Devices.Empty.Step1}" Margin="0,0,0,6"/>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Devices.Empty.Step2}" Margin="0,0,0,6"/>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Devices.Empty.Step3}" Margin="0,0,0,6"/>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Devices.Empty.Step4}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- The cards -->
+        <ScrollViewer Grid.Row="2" Margin="0,20,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Visibility="{Binding HasDevices, Converter={StaticResource BoolToVisibility}}">
+            <ItemsControl ItemsSource="{Binding Devices}" ItemTemplate="{StaticResource DeviceCardTemplate}" MaxWidth="1100"
+                          Margin="0,0,0,24" Focusable="False"/>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

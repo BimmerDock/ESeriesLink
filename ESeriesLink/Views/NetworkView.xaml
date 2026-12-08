@@ -1,0 +1,146 @@
+<UserControl x:Class="ESeriesLink.Views.NetworkView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:l="clr-namespace:ESeriesLink.Localization"
+             xmlns:vm="clr-namespace:ESeriesLink.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:NetworkViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="32,24,32,32" MaxWidth="1100">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PageTitleStyle}" Text="{Binding Title}"/>
+                    <TextBlock Style="{StaticResource PageSubtitleStyle}" Text="{l:T Network.Subtitle}"/>
+                </StackPanel>
+                <Button Grid.Column="1" VerticalAlignment="Bottom" Command="{Binding RefreshCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE72C;"/>
+                        <TextBlock Text="{l:T Common.Refresh}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- How the ICOM and the PC find each other -->
+            <Border Margin="0,20,0,0" Visibility="{Binding HasLinkLocal, Converter={StaticResource InverseBoolToVisibility}}"
+                    Style="{StaticResource WarningBarStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE7BA;" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                    <TextBlock Grid.Column="1" Text="{l:T Network.NoLinkLocal}" TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+
+            <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:T Network.Adapters}"/>
+            <Border Style="{StaticResource CardStyle}" Padding="6">
+                <ItemsControl ItemsSource="{Binding Adapters}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:AdapterRow}">
+                            <Grid Margin="12,9">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32"/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock FontSize="16" VerticalAlignment="Top" Margin="0,2,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource GlyphStyle}">
+                                            <Setter Property="Text" Value="&#xE839;"/>
+                                            <Setter Property="HorizontalAlignment" Value="Left"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsWireless}" Value="True">
+                                                    <Setter Property="Text" Value="&#xE701;"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsVirtual}" Value="True">
+                                                    <Setter Property="Text" Value="&#xE7F4;"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                        <Border Style="{StaticResource AccentTagStyle}" Margin="10,0,0,0"
+                                                Visibility="{Binding IsLinkLocal, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{l:T Network.LinkLocal}"/>
+                                        </Border>
+                                        <Border Style="{StaticResource TagStyle}" Margin="8,0,0,0"
+                                                Visibility="{Binding IsVirtual, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{l:T Network.Virtual}"/>
+                                        </Border>
+                                        <Border Style="{StaticResource TagStyle}" Margin="8,0,0,0"
+                                                Visibility="{Binding IsWireless, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="{l:T Network.Wireless}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource SecondaryTextStyle}" FontSize="12" Text="{Binding Description}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right" Margin="16,0,0,0">
+                                    <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="13" Text="{Binding Address}" HorizontalAlignment="Right"/>
+                                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{Binding SearchedText}" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+            <CheckBox Margin="2,12,0,0" IsChecked="{Binding SearchVirtualAdapters}" Content="{l:T Network.SearchVirtual}"/>
+
+            <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:T Network.Manual}"/>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Network.Manual.Text}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <TextBox Width="220" Text="{Binding NewAddress, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding AddAddressCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Margin="8,0,0,0" Command="{Binding AddAddressCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE710;"/>
+                                <TextBlock Text="{l:T Network.Manual.Add}" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Text="{Binding AddressError}"
+                               Visibility="{Binding AddressError, Converter={StaticResource NullToVisibility}}"/>
+                    <ItemsControl ItemsSource="{Binding ManualAddresses}" Margin="0,10,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                    <TextBlock FontFamily="{StaticResource MonoFont}" Text="{Binding}" VerticalAlignment="Center" MinWidth="212"/>
+                                    <Button Style="{StaticResource SubtleButtonStyle}" ToolTip="{l:T Network.Manual.Remove}"
+                                            Command="{Binding DataContext.RemoveAddressCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}">
+                                        <TextBlock Style="{StaticResource GlyphStyle}" FontSize="12" Text="&#xE711;"/>
+                                    </Button>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:T Network.Help}"/>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Network.Help.1}" Margin="0,0,0,8"/>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Network.Help.2}" Margin="0,0,0,8"/>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Network.Help.3}" Margin="0,0,0,8"/>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Network.Help.4}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

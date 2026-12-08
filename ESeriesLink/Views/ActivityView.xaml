@@ -1,0 +1,75 @@
+<UserControl x:Class="ESeriesLink.Views.ActivityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:l="clr-namespace:ESeriesLink.Localization"
+             xmlns:vm="clr-namespace:ESeriesLink.ViewModels"
+             xmlns:s="clr-namespace:ESeriesLink.Services"
+             xmlns:ui="clr-namespace:ESeriesLink.Ui"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ActivityViewModel}">
+    <Grid Margin="32,24,32,24" MaxWidth="1100" HorizontalAlignment="Stretch">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{Binding Title}"/>
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Text="{l:T Activity.Subtitle}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <Button Command="{Binding CopyCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE8C8;"/>
+                        <TextBlock Text="{l:T Activity.Copy}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding OpenLogsCommand}" Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE8A5;"/>
+                        <TextBlock Text="{l:T Activity.Logs}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ClearCommand}" Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE74D;"/>
+                        <TextBlock Text="{l:T Common.Clear}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="6" Margin="0,20,0,0">
+            <Grid>
+                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{l:T Activity.Empty}" Margin="14,12"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                <ListBox ItemsSource="{Binding Entries}" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource ListRowStyle}"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type s:ActivityEntry}">
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28"/>
+                                    <ColumnDefinition Width="76"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <ui:StatusIcon Status="{Binding Status}" FontSize="14" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" FontFamily="{StaticResource MonoFont}" FontSize="12.5" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding TimeText}"/>
+                                <TextBlock Grid.Column="2" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Text}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

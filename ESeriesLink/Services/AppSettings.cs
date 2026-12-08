@@ -1,0 +1,105 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using ESeriesLink.Localization;
+
+namespace ESeriesLink.Services;
+
+public enum ThemeChoice
+{
+    System,
+    Light,
+    Dark,
+}
+
+/// <summary>What happens to the ICOMs this app reserved when it closes.</summary>
+public enum ExitReleaseAction
+{
+    /// <summary>Ask every time (the ITool Radar warns too).</summary>
+    Ask,
+    /// <summary>Release them without asking.</summary>
+    Release,
+    /// <summary>Leave them reserved, e.g. for INPA or NCS Expert started after the app.</summary>
+    Keep,
+}
+
+/// <summary>Saved size and position of the main window (device independent pixels).</summary>
+public sealed class WindowPlacementData
+{
+    public double Left { get; set; }
+    public double Top { get; set; }
+    public double Width { get; set; }
+    public double Height { get; set; }
+    public bool Maximized { get; set; }
+}
+
+/// <summary>
+/// User preferences, stored as JSON in %LOCALAPPDATA%\ESeriesLink\settings.json.
+/// A missing or damaged file simply gives the defaults.
+/// </summary>
+public sealed class AppSettings
+{
+    static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public static string FilePath { get; } = Path.Combine(AppInfo.DataFolder, "settings.json");
+
+    public static AppSettings Current { get; private set; } = new();
+
+    public AppLanguage? Language { get; set; }
+
+    public ThemeChoice Theme { get; set; } = ThemeChoice.System;
+
+    public WindowPlacementData? Window { get; set; }
+
+    public bool NavigationExpanded { get; set; } = true;
+
+    public ExitReleaseAction ExitRelease { get; set; } = ExitReleaseAction.Ask;
+
+    /// <summary>Also search on virtual adapters (VMware, VirtualBox, Hyper-V, VPN), e.g. for an ICOM shared into a VM.</summary>
+    public bool SearchVirtualAdapters { get; set; }
+
+    /// <summary>Addresses asked directly every round, for ICOMs that multicast and broadcast do not reach (other subnet, VPN).</summary>
+    public List<string> ManualAddresses { get; set; } = [];
+
+    /// <summary>
+    /// The ICOMs this app reserved and has not released yet (device keys). Kept across restarts, so a reservation of an
+    /// earlier session is still recognised as ours: the ICOM itself only says "reserved", not by whom.
+    /// </summary>
+    public List<string> OwnReservations { get; set; } = [];
+
+    /// <summary>The saved language, or Hungarian on a Hungarian Windows and English everywhere else.</summary>
+    [JsonIgnore]
+    public AppLanguage EffectiveLanguage =>
+        Language ?? (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "hu" ? AppLanguage.Hungarian : AppLanguage.English);
+
+    public static void Load()
+    {
+        try
+        {
+            if (File.Exists(FilePath))
+                Current = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions) ?? new AppSettings();
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            Log.Warn($"Settings could not be read, using defaults: {ex.Message}");
+            Current = new AppSettings();
+        }
+    }
+
+    public static void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(AppInfo.DataFolder);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(Current, JsonOptions));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn($"Settings could not be saved: {ex.Message}");
+        }
+    }
+}

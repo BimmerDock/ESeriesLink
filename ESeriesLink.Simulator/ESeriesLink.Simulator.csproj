@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ESeriesLink.Simulator</RootNamespace>
+    <Description>A simulated ICOM for developing ESeries Link without a real one: answers SLP and the nVM reservation.</Description>
+    <Authors>BimmerDock</Authors>
+    <Copyright>Copyright © 2026 BimmerDock. MIT License.</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ESeriesLink.Core\ESeriesLink.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,119 @@
+<p align="center">
+  <img src="ESeriesLink/Assets/icon_256.png" width="112" alt="ESeries Link ikon">
+</p>
+
+<h1 align="center">ESeries Link</h1>
+
+<p align="center">
+  <b>BMW ICOM és ICOM Next interfészek keresése, ellenőrzése, foglalása és felszabadítása az E-szériás toolokhoz, modern Windows 11-es appban.</b>
+</p>
+
+<p align="center">
+  Készítette: <a href="https://bimmerdock.com"><b>BimmerDock</b></a> · <a href="https://bimmerdock.com">bimmerdock.com</a>
+</p>
+
+<p align="center">
+  🇬🇧 <a href="README.md">English README</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="ESeries Link: egy ICOM Next az autó alvázszámával és akkufeszültségével, lefoglalva az E-szériás toolokhoz">
+</p>
+
+---
+
+## Miért
+
+Az ICOM hálózati interfész: mielőtt az INPA, NCS Expert, Tool32 vagy WinKFP rajta keresztül beszélhetne az autóval, az
+ICOM-ot **le kell foglalni**, a munka végén pedig **fel kell szabadítani**, különben más program vagy gép nem használhatja.
+A régi „Standard Tools” mellett ez az ITool Radar dolga: egy régi Java-program, amely szolgáltatásonként és IP-címenként
+külön sort mutat, és nem ismeri az ICOM Next járműszolgáltatását, így annak alvázszámát és akkufeszültségét sem mutatja.
+
+Az **ESeries Link** ugyanezt végzi el, interfészenként egy kártyával: mi az, hol van, szabad-e, melyik autó van rajta, és
+alkalmas-e az akkuja a kódolásra.
+
+> F, G és újabb szériás autóknál az ISTA+, az E-Sys és a hasonló toolok maguk foglalják le az ICOM-ot; az ESeries Link az
+> előre lefoglalt ICOM-ra építő E-szériás toolokhoz való.
+
+## Funkciók
+
+- **Megtalál minden ICOM-ot** a gép hálózatain, másodperceken belül, és élőben tartja a listát (1,5 másodpercenként egy
+  keresési kör), akkor is, ha az ICOM újraindulás után új IP-címet kap.
+- **Interfészenként egy kártya**: típus, sorozatszám, IP-cím, hálózati adapter, MAC-cím, firmware, EDIABAS-csatornák.
+- **Az OBD-csatlakozón lévő autó**: alvázszám, akkufeszültség (KL30) és gyújtás (KL15), DoIP, átjáró.
+- **Akkuellenőrzés**: 12,5 V-tól zöld, 12,5 V alatt sárga (a kódolás kockázatos, programozáshoz töltő kell), 12,0 V alatt piros.
+- **Foglalás és felszabadítás** egy kattintással, az ITool Radarral kompatibilisen. Egy másik program vagy gép foglalását
+  annak mutatja, és megjegyzi, melyik foglalás a tiéd, újraindítás után is.
+- **Nem marad lefoglalva ICOM**: bezáráskor megkérdezi, felszabadítsa-e az általad foglaltakat (vagy a beállítás szerint
+  mindig felszabadítja / foglalva hagyja őket).
+- **Hálózat oldal**: melyik adaptereken keres, az ICOM-hálózat (169.254.x.x) egy pillantásra, a virtuális adapterek
+  (VMware, VirtualBox, Hyper-V) kihagyva, hacsak nem kéred, közvetlenül lekérdezett címek router vagy VPN mögötti ICOM-hoz,
+  és ellenőrzőlista arra az esetre, ha egy ICOM nem jelenik meg.
+- **Tevékenység oldal**: mi lett megtalálva, lefoglalva, felszabadítva, vagy mi ment félre; másolással és naplófájlokkal.
+- **Minden nyers attribútum**, amit az ICOM küld, a *Részletek* alatt.
+- **Angol és magyar** felület, világos és sötét téma, frissítésértesítés, egyetlen hordozható `.exe`, rendszergazdai jog,
+  Java és telepítés nélkül.
+
+## Követelmények
+
+- Windows 10 vagy 11, 64 bites.
+- BMW ICOM Next vagy eredeti ICOM (A/B/C), hálózati kábellel vagy Wi-Fi-n csatlakoztatva.
+
+> Az eredeti ICOM (A/B/C) támogatása ugyanarra a protokollra épül, de valódi eszközön még nem volt kipróbálva. A
+> visszajelzéseket szívesen fogadjuk.
+
+## Letöltés és használat
+
+1. Töltsd le az `ESeriesLink.exe`-t a [legutóbbi kiadásból](https://github.com/BimmerDock/ESeriesLink/releases/latest), és indítsd el.
+2. Csatlakoztasd az ICOM-ot az autóhoz és a géphez. Kb. egy percen belül a Windows automatikus 169.254.x.x címet ad az
+   adapternek, és megjelenik az ICOM.
+3. Nézd meg az akkufeszültséget, majd kattints a **Foglalás** gombra.
+4. Indítsd el az INPA-t, NCS Expertet, Tool32-t vagy WinKFP-t.
+5. Ha végeztél, kattints a **Felszabadítás** gombra (vagy bízd az appra bezáráskor).
+
+## Hogyan működik
+
+- **Keresés**: SLP 2-es verzió (RFC 2608), ahogy az ITool Radar is. Minden adapteren egy *service type request* megy a
+  `239.255.255.253` multicast-csoportnak és az alhálózati broadcastnak az UDP 427-es porton; minden válaszoló eszköztől
+  ezután lekéri a szolgáltatásai attribútumait.
+- **Szolgáltatások**: a `bmw-vci` a foglalási (nVM) szolgáltatás az EDIABAS-csatornákkal; az `ivm.connector` (ICOM Next)
+  vagy `ivm.agent` (ICOM) a járműszolgáltatás az alvázszámmal, a feszültségekkel és a firmware-rel. A kettő egy interfészként
+  jelenik meg, MAC-cím alapján párosítva.
+- **Foglalás**: HTTP `POST` az ICOM nVM-szolgáltatásának (TCP 5302-es port), ugyanazzal a kéréssel, amit az ITool Radar küld
+  (tulajdonos: `EXPERT`), így bármelyik program felszabadíthatja a másik foglalását. Az ISTA vagy E-Sys foglalását csak ott
+  lehet felszabadítani.
+- A beállítások és a naplófájlok helye: `%LOCALAPPDATA%\ESeriesLink`.
+
+## Fejlesztés
+
+```
+ESeriesLink.Core        SLP-kliens, ICOM-modell, nVM-kliens (net10.0, Windows-függőség nélkül)
+ESeriesLink             WPF app (.NET 10, Fluent téma)
+ESeriesLink.Simulator   szimulált ICOM Next / ICOM a helyi hálózaton, eszköz nélküli fejlesztéshez
+ESeriesLink.Tests       xUnit tesztek, köztük keresés és foglalás a szimulátor ellen
+```
+
+```powershell
+dotnet test ESeriesLink.Tests/ESeriesLink.Tests.csproj
+dotnet run --project ESeriesLink.Simulator -- --help
+dotnet run --project ESeriesLink
+```
+
+A szimulátor úgy válaszol a keresésre, mint egy valódi ICOM Next (vagy `--legacy` esetén mint egy eredeti ICOM), és
+elfogadja a foglalásokat; futás közben billentyűkkel változtatható az állapota (autó be/ki, gyújtás, feszültség, „ISTA”
+foglalása).
+
+> Valódi autók és eszközök trace-eit, képernyőképeit vagy attribútumlistáit soha ne commitold: alvázszám, sorozatszám és
+> MAC-cím van bennük. A tesztek és a szimulátor kitalált adatokat használnak.
+
+## Licenc
+
+[MIT](LICENSE) © 2026 [BimmerDock](https://bimmerdock.com)
+
+Nem kapcsolódik a BMW AG-hez, és a BMW AG nem támogatja vagy hagyja jóvá. A BMW, ICOM, ISTA, E-Sys, EDIABAS, INPA, NCS
+Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Használata saját felelősségre történik; a program
+„ahogy van” alapon, mindennemű garancia nélkül érhető el.
+
+## Változások
+
+- **0.1.0**: első előzetes: keresés, eszközkártyák autóval és akkuval, foglalás / felszabadítás, hálózat és tevékenység oldal
