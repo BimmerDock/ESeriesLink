@@ -42,7 +42,7 @@ public sealed class IcomDirectory
                 devices.Remove(byAddress.Key);
                 var moved = new IcomDevice(key) { FirstSeen = byAddress.FirstSeen };
                 foreach (var service in byAddress.Services)
-                    moved.Apply(new SlpServiceReport(service.FullType, service.Address, service.Via, service.Attributes, service.LastSeen));
+                    moved.Apply(new SlpServiceReport(service.FullType, service.Address, service.Via, service.Attributes, service.LastSeen) { RawAttributeList = service.RawAttributeList });
                 devices[key] = moved;
                 Removed?.Invoke(byAddress);
                 moved.Apply(report);

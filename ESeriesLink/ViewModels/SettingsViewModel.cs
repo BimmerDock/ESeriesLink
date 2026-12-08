@@ -1,4 +1,8 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
 using System.Windows.Input;
+using Microsoft.Win32;
 using ESeriesLink.Localization;
 using ESeriesLink.Mvvm;
 using ESeriesLink.Services;
@@ -7,9 +11,13 @@ namespace ESeriesLink.ViewModels;
 
 public sealed class SettingsViewModel : PageViewModel
 {
-    public SettingsViewModel() : base("Nav.Settings")
+    readonly LinkService link;
+
+    public SettingsViewModel(LinkService link) : base("Nav.Settings")
     {
+        this.link = link;
         OpenDataFolderCommand = new RelayCommand(() => MainViewModel.OpenFolder(AppInfo.DataFolder));
+        SaveDiagnosticsCommand = new RelayCommand(SaveDiagnostics);
         Loc.Instance.LanguageChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(IsEnglish));
@@ -75,6 +83,34 @@ public sealed class SettingsViewModel : PageViewModel
     public string DataFolder => AppInfo.DataFolder;
 
     public ICommand OpenDataFolderCommand { get; }
+
+    public ICommand SaveDiagnosticsCommand { get; }
+
+    /// <summary>Saves the diagnostic report where the user chooses, then shows it in Explorer.</summary>
+    void SaveDiagnostics()
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = Loc.T("Settings.Diagnostics.Save"),
+            FileName = DiagnosticReport.SuggestedFileName(),
+            DefaultExt = ".txt",
+            Filter = Loc.T("Settings.Diagnostics.Filter") + " (*.txt)|*.txt",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        if (dialog.ShowDialog() != true)
+            return;
+        try
+        {
+            File.WriteAllText(dialog.FileName, DiagnosticReport.Build(link));
+            Log.Info($"Diagnostic report saved: {dialog.FileName}");
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{dialog.FileName}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error("Diagnostic report could not be saved", ex);
+            MessageBox.Show(Loc.T("Settings.Diagnostics.Failed", ex.Message), Loc.T("App.Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
 
     void SetTheme(ThemeChoice theme)
     {

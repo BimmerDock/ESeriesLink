@@ -202,6 +202,14 @@ public sealed class LinkService : IDisposable
             SetOwn(device, false);
             Activity.Add(Ui.ItemStatus.Warning, Localization.Loc.T("Activity.FreedElsewhere", Describe(device)));
         }
+        // Remembered as ours, but the ICOM names another owner (ISTA, E-Sys): ours ended (released elsewhere, ICOM
+        // restarted, or the app was ended without releasing) and somebody else reserved it since
+        else if (device.Allocation == AllocationState.Reserved && IsOwn(device)
+            && device.ReservationOwner is { } owner && !owner.Equals(NvmClient.Owner, StringComparison.OrdinalIgnoreCase))
+        {
+            SetOwn(device, false);
+            Activity.Add(Ui.ItemStatus.Warning, Localization.Loc.T("Activity.TakenBy", Describe(device), owner));
+        }
     }
 
     void SetOwn(IcomDevice device, bool own)

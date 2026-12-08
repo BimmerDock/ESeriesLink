@@ -34,6 +34,7 @@ static partial class Strings
         ("Activity.Releasing", "Releasing {0} ({1})…", "{0} felszabadítása ({1})…"),
         ("Activity.Released", "{0} released", "{0} felszabadítva"),
         ("Activity.ReleaseFailed", "{0} could not be released: {1}", "{0} felszabadítása nem sikerült: {1}"),
+        ("Activity.TakenBy", "{0} is no longer reserved by you: {1} holds it now", "{0} már nem a te foglalásod: most a(z) {1} foglalja"),
         ("Activity.ReservedElsewhere", "{0} was reserved by another program or PC", "{0} foglalt lett egy másik program vagy gép által"),
         ("Activity.FreeAgain", "{0} is free again", "{0} újra szabad"),
         ("Activity.FreedElsewhere", "{0}, reserved by you, is free again: released elsewhere, or the ICOM restarted",

@@ -52,6 +52,8 @@ public sealed class SimulatorTests : IDisposable
         Assert.Equal("ICOM0000001", device.Serial);
         Assert.Equal("WBA00000000000001", device.Vin);
         Assert.Equal(AllocationState.Free, device.Allocation);
+        Assert.Null(device.ReservationOwner);
+        Assert.Contains("(DevClass=BMW-VCI)", device.Vci!.RawAttributeList);
         Assert.Equal(IPAddress.Loopback, device.Address);
         Assert.Equal(icom.HttpPort, device.NvmEndpoint.Port);
     }
@@ -68,7 +70,10 @@ public sealed class SimulatorTests : IDisposable
         Assert.Equal("EXPERT", icom.Owner);
         Assert.Equal(new SimulatedIcom.NvmRequest("/nVm", "nvmAllocateDevice", "com.nubix.nvm.commands.Allocate", "EXPERT", "127.0.0.1"),
             icom.LastRequest);
-        Assert.Equal(AllocationState.Reserved, (await DiscoverAsync()).Allocation);
+        var reserved = await DiscoverAsync();
+        Assert.Equal(AllocationState.Reserved, reserved.Allocation);
+        Assert.Equal("EXPERT", reserved.ReservationOwner);
+        Assert.Equal("[0*;1*;2?;3+]", reserved.Ivm!.Get("VciChannels"));
 
         var release = await nvm.ReleaseAsync(device.NvmEndpoint);
         Assert.True(release.Success, release.Error);
@@ -82,6 +87,7 @@ public sealed class SimulatorTests : IDisposable
         icom.ReserveAsOther("ISTA");
         var device = await DiscoverAsync();
         Assert.Equal(AllocationState.Reserved, device.Allocation);
+        Assert.Equal("ISTA", device.ReservationOwner);
 
         var reserve = await nvm.ReserveAsync(device.NvmEndpoint);
         Assert.False(reserve.Success);

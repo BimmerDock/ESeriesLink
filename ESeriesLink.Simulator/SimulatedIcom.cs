@@ -179,7 +179,8 @@ public sealed class SimulatedIcom : IDisposable
             new("SignalSnr", "0"),
             new("Kl15Voltage", ignition.ToString(CultureInfo.InvariantCulture)),
             new("ImageVersionApplication", "12610"),
-            new("VciChannels", "[0+;1+;2?;3+]"),
+            // Reserved, the real ICOM Next marks the EDIABAS channels with * and reports the owner and State 5
+            new("VciChannels", IsAllocated ? "[0*;1*;2?;3+]" : "[0+;1+;2?;3+]"),
             new("DevType", options.Model == SimulatedModel.IcomNext ? "ICOM-Next" : "ICOM"),
             new("Color", "#ede3d3"),
             new("Service", options.Model == SimulatedModel.IcomNext ? "ivm-connector" : "ivm-agent"),
@@ -191,12 +192,14 @@ public sealed class SimulatedIcom : IDisposable
             new("Serial", options.Serial),
             new("DoIP", "No"),
             new("UpdateFlagApplication", "Success"),
-            new("State", "4"),
+            new("State", IsAllocated ? "5" : "4"),
             new("VIN", Vin ?? ""),
             new("Netmask", "-65536"),
             new("WLANMacAddress", options.WlanMacAddress),
             new("ImageVersionBoot", "12610"),
         };
+        if (options.Model == SimulatedModel.IcomNext)
+            list.Add(new("Owner", IsAllocated ? Owner ?? "" : ""));
         return list;
     }
 

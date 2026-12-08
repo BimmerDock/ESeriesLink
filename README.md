@@ -43,7 +43,8 @@ it and whether its battery is fit for coding.
 - **The car on the OBD socket**: VIN, battery voltage (KL30) and ignition (KL15), DoIP, gateway.
 - **Battery check**: green from 12.5 V, yellow below 12.5 V (coding is risky, programming needs a charger), red below 12.0 V.
 - **Reserve and release** with one click, compatible with the ITool Radar. Reservations of another program or PC are shown
-  as such, and the app remembers which reservations are yours, even after a restart.
+  as such, with the name of the holder when the ICOM Next tells it (e.g. *Reserved: ISTA*), and the app remembers which
+  reservations are yours, even after a restart.
 - **Never forgets an ICOM reserved**: on exit it asks whether to release the ones you reserved (or always releases / keeps
   them, as you choose).
 - **Network page**: which adapters are searched, the ICOM network (169.254.x.x) at a glance, virtual adapters (VMware,
@@ -51,6 +52,8 @@ it and whether its battery is fit for coding.
   checklist for when an ICOM is not found.
 - **Activity page**: what was found, reserved, released or went wrong, with copy and log files.
 - **Every raw attribute** the ICOM sends, under *Details*.
+- **Diagnostic report** (*Settings → Troubleshooting*): one text file with the raw answers of every device, the network
+  adapters, the recent activity and the log, to send when something does not work.
 - **English and Hungarian**, light and dark theme, update notification, single portable `.exe`, no administrator rights,
   no Java, no installation.
 
@@ -60,7 +63,7 @@ it and whether its battery is fit for coding.
 - A BMW ICOM Next, or an original ICOM (A/B/C), connected by network cable or Wi-Fi.
 
 > Support for the original ICOM (A/B/C) follows the same protocol but has not been tested on a real device yet. Reports are
-> welcome.
+> welcome: a diagnostic report from *Settings → Troubleshooting* shows what your ICOM sends.
 
 ## Download and usage
 
@@ -115,6 +118,9 @@ warranty of any kind.
 
 ## Changelog
 
+- **0.2.0**: the holder of another program's reservation is shown (*Reserved: ISTA*), with no button for a reservation only
+  that program can release; a reservation remembered as yours is dropped when the ICOM names another holder; diagnostic report
+  under *Settings → Troubleshooting*
 - **0.1.2**: reservations go to the ITool Radar's `/nVm` path (the ICOM Next answers 404 on the `/nVM` of its own `NvmUrl`); an unplugged ICOM leaves the list after 20 seconds
 - **0.1.1**: reads the ICOM Next's real `bmw-vci` attribute list (without commas), so reserving works; only the button that applies (Reserve or Release) is shown; the log holds the raw attribute lists of the ICOMs
 - **0.1.0**: first preview: discovery, device cards with car and battery, reserve / release, network and activity pages

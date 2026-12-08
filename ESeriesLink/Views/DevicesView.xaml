@@ -223,7 +223,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal">
                             <Button Style="{DynamicResource AccentButtonStyle}" Command="{Binding ReserveCommand}" MinWidth="120"
-                                    Visibility="{Binding ShowRelease, Converter={StaticResource InverseBoolToVisibility}}">
+                                    Visibility="{Binding ShowReserve, Converter={StaticResource BoolToVisibility}}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE72E;"/>
                                     <TextBlock Text="{l:T Device.Reserve}" Margin="8,0,0,0"/>

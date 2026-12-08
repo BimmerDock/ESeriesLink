@@ -104,6 +104,18 @@ public class IcomDeviceTests
     }
 
     [Fact]
+    public void The_owner_of_a_reservation_comes_from_the_vehicle_service()
+    {
+        var directory = new IcomDirectory();
+        var icom = directory.Apply(Report("service:bmw-vci", VciList));
+        Assert.Null(icom.ReservationOwner);
+        directory.Apply(Report("service:ivm.connector", IvmList + ",(Owner=)"));
+        Assert.Null(icom.ReservationOwner);
+        directory.Apply(Report("service:ivm.connector", IvmList + ",(Owner=ISTA)"));
+        Assert.Equal("ISTA", icom.ReservationOwner);
+    }
+
+    [Fact]
     public void The_nVM_endpoint_uses_the_IP_and_port_with_the_ITool_Radar_path()
     {
         var directory = new IcomDirectory();

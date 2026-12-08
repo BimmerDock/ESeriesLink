@@ -65,6 +65,27 @@
                     </Button>
                 </Grid>
             </Border>
+
+            <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:T Settings.Diagnostics}"/>
+            <Border Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Text="{l:T Settings.Diagnostics.Text}"/>
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="12.5"
+                                   Text="{l:T Settings.Diagnostics.Privacy}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding SaveDiagnosticsCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE74E;"/>
+                            <TextBlock Text="{l:T Settings.Diagnostics.Save}" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

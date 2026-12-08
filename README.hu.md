@@ -43,7 +43,8 @@ alkalmas-e az akkuja a kódolásra.
 - **Az OBD-csatlakozón lévő autó**: alvázszám, akkufeszültség (KL30) és gyújtás (KL15), DoIP, átjáró.
 - **Akkuellenőrzés**: 12,5 V-tól zöld, 12,5 V alatt sárga (a kódolás kockázatos, programozáshoz töltő kell), 12,0 V alatt piros.
 - **Foglalás és felszabadítás** egy kattintással, az ITool Radarral kompatibilisen. Egy másik program vagy gép foglalását
-  annak mutatja, és megjegyzi, melyik foglalás a tiéd, újraindítás után is.
+  annak mutatja, a foglaló nevével, ha az ICOM Next közli (pl. *Foglalja: ISTA*), és megjegyzi, melyik foglalás a tiéd,
+  újraindítás után is.
 - **Nem marad lefoglalva ICOM**: bezáráskor megkérdezi, felszabadítsa-e az általad foglaltakat (vagy a beállítás szerint
   mindig felszabadítja / foglalva hagyja őket).
 - **Hálózat oldal**: melyik adaptereken keres, az ICOM-hálózat (169.254.x.x) egy pillantásra, a virtuális adapterek
@@ -51,6 +52,8 @@ alkalmas-e az akkuja a kódolásra.
   és ellenőrzőlista arra az esetre, ha egy ICOM nem jelenik meg.
 - **Tevékenység oldal**: mi lett megtalálva, lefoglalva, felszabadítva, vagy mi ment félre; másolással és naplófájlokkal.
 - **Minden nyers attribútum**, amit az ICOM küld, a *Részletek* alatt.
+- **Diagnosztikai jelentés** (*Beállítások → Hibaelhárítás*): egyetlen szövegfájl az eszközök nyers válaszaival, a
+  hálózati adapterekkel, a legutóbbi tevékenységgel és a naplóval, hogy el tudd küldeni, ha valami nem működik.
 - **Angol és magyar** felület, világos és sötét téma, frissítésértesítés, egyetlen hordozható `.exe`, rendszergazdai jog,
   Java és telepítés nélkül.
 
@@ -60,7 +63,7 @@ alkalmas-e az akkuja a kódolásra.
 - BMW ICOM Next vagy eredeti ICOM (A/B/C), hálózati kábellel vagy Wi-Fi-n csatlakoztatva.
 
 > Az eredeti ICOM (A/B/C) támogatása ugyanarra a protokollra épül, de valódi eszközön még nem volt kipróbálva. A
-> visszajelzéseket szívesen fogadjuk.
+> visszajelzéseket szívesen fogadjuk: a *Beállítások → Hibaelhárítás* alatti diagnosztikai jelentésből látszik, mit küld az ICOM-od.
 
 ## Letöltés és használat
 
@@ -116,6 +119,9 @@ Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Hasz
 
 ## Változások
 
+- **0.2.0**: egy másik program foglalásánál a foglaló neve is látszik (*Foglalja: ISTA*), és nincs gomb ahhoz a foglaláshoz,
+  amit csak az a program szabadíthat fel; a sajátként megjegyzett foglalás törlődik, ha az ICOM más foglalót nevez meg;
+  diagnosztikai jelentés a *Beállítások → Hibaelhárítás* alatt
 - **0.1.2**: a foglalás az ITool Radar `/nVm` címére megy (az ICOM saját `NvmUrl`-jében szereplő `/nVM`-re az ICOM Next 404-et ad); a kihúzott ICOM 20 másodperc után lekerül a listáról
 - **0.1.1**: az ICOM Next valódi `bmw-vci` attribútumlistáját (vesszők nélkül) is helyesen olvassa, így a foglalás működik; csak az éppen érvényes gomb (Foglalás vagy Felszabadítás) látszik; a napló az ICOM-ok nyers attribútumlistáit is tartalmazza
 - **0.1.0**: első előzetes: keresés, eszközkártyák autóval és akkuval, foglalás / felszabadítás, hálózat és tevékenység oldal

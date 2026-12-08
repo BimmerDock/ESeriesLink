@@ -116,14 +116,27 @@ public sealed class DeviceViewModel : ObservableObject
             _ => DeviceStatus.Unknown,
         };
 
-    public string StatusText => Loc.T("Device.Status." + Status);
+    /// <summary>Who holds a reservation that is not ours, when the ICOM tells it (the ICOM Next does).</summary>
+    public string? ForeignOwner => Status == DeviceStatus.Reserved ? Device.ReservationOwner : null;
 
-    /// <summary>Release in place of Reserve: only the button that applies is shown.</summary>
-    public bool ShowRelease => Status is DeviceStatus.Mine or DeviceStatus.Reserved;
+    /// <summary>The ITool Radar and this app reserve as EXPERT: such a reservation comes from one of them on another PC.</summary>
+    bool HeldByExpert => string.Equals(ForeignOwner, NvmClient.Owner, StringComparison.OrdinalIgnoreCase);
+
+    public string StatusText => ForeignOwner is { } owner ? Loc.T("Device.Status.ReservedBy", owner) : Loc.T("Device.Status." + Status);
+
+    /// <summary>Held by ISTA, E-Sys or another program that is not EXPERT: the ICOM refuses to release it from here.</summary>
+    bool HeldByOtherProgram => ForeignOwner != null && !HeldByExpert;
+
+    /// <summary>Release in place of Reserve: only the button that applies is shown, and none for another program's reservation.</summary>
+    public bool ShowRelease => Status is DeviceStatus.Mine || (Status is DeviceStatus.Reserved && !HeldByOtherProgram);
+
+    public bool ShowReserve => !ShowRelease && !HeldByOtherProgram;
 
     public string StatusHint => Status switch
     {
         DeviceStatus.Silent => Loc.T("Device.Hint.Silent", LastSeenText),
+        DeviceStatus.Reserved when HeldByExpert => Loc.T("Device.Hint.ReservedByExpert"),
+        DeviceStatus.Reserved when ForeignOwner is { } owner => Loc.T("Device.Hint.ReservedBy", owner),
         _ => Loc.T("Device.Hint." + Status),
     };
 

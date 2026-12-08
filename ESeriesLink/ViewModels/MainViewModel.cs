@@ -30,7 +30,7 @@ public sealed class MainViewModel : ObservableObject
         ];
         BottomItems =
         [
-            new NavItem("Nav.Settings", "", new SettingsViewModel()),
+            new NavItem("Nav.Settings", "", new SettingsViewModel(link)),
             new NavItem("Nav.About", "", new AboutViewModel()),
         ];
         selected = TopItems[0];

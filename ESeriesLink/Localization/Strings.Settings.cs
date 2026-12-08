@@ -20,5 +20,15 @@ static partial class Strings
 
         ("Settings.Data", "Data", "Adatok"),
         ("Settings.Data.Text", "Settings and log files of the app:", "Az app beállításai és naplófájljai:"),
+        ("Settings.Diagnostics", "Troubleshooting", "Hibaelhárítás"),
+        ("Settings.Diagnostics.Text",
+            "Only needed when something goes wrong, e.g. an ICOM is not found or cannot be reserved: save a report and send it to BimmerDock. It holds the raw answers of every device, the network adapters, the recent activity and today's log.",
+            "Csak akkor kell, ha valami nem működik, pl. nem találja vagy nem tudja lefoglalni az ICOM-ot: ments egy jelentést, és küldd el a BimmerDocknak. Benne vannak az eszközök nyers válaszai, a hálózati adapterek, a legutóbbi tevékenység és a mai napló."),
+        ("Settings.Diagnostics.Privacy",
+            "It also holds the ICOM's serial number and MAC address and the car's VIN.",
+            "Az ICOM sorozatszáma és MAC-címe, valamint az autó alvázszáma is benne van."),
+        ("Settings.Diagnostics.Save", "Save report…", "Jelentés mentése…"),
+        ("Settings.Diagnostics.Filter", "Text file", "Szövegfájl"),
+        ("Settings.Diagnostics.Failed", "The report could not be saved: {0}", "A jelentést nem sikerült menteni: {0}"),
     ];
 }

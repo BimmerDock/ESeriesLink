@@ -63,6 +63,7 @@ public static class IcomAttributes
     public const string NetworkType = "NetworkType";
     public const string SignalStrength = "SignalStrength";
     public const string State = "State";
+    public const string Owner = "Owner";
 }
 
 /// <summary>The latest answer of one SLP service of a device.</summary>
@@ -83,6 +84,9 @@ public sealed class IcomService
 
     public IReadOnlyList<SlpAttribute> Attributes { get; private set; } = [];
 
+    /// <summary>The attribute list as it came on the wire, for the diagnostic report.</summary>
+    public string? RawAttributeList { get; private set; }
+
     /// <summary>The nVM service of the VCI agent: the one that can be reserved.</summary>
     public bool IsVci => Type.Equals("bmw-vci", StringComparison.OrdinalIgnoreCase);
 
@@ -100,6 +104,7 @@ public sealed class IcomService
         Via = report.Via ?? Via;
         LastSeen = report.Seen;
         Attributes = report.Attributes;
+        RawAttributeList = report.RawAttributeList ?? RawAttributeList;
     }
 }
 
@@ -174,6 +179,12 @@ public sealed class IcomDevice
     };
 
     /// <summary>The VIN of the connected car; null when none is reported (or it is empty / all zeros).</summary>
+    /// <summary>
+    /// Who holds the reservation, from the vehicle service of the ICOM Next: <c>EXPERT</c> for the ITool Radar and this
+    /// app, another name for ISTA or E-Sys; empty while free. Null when not reported (the original ICOM).
+    /// </summary>
+    public string? ReservationOwner => Ivm?.Get(IcomAttributes.Owner)?.Trim() is { Length: > 0 } owner ? owner : null;
+
     public string? Vin => Get(IcomAttributes.Vin) is { } vin && vin.Trim() is { Length: > 0 } v && v.Any(c => c != '0') ? v : null;
 
     /// <summary>Battery voltage (KL30) in volts; reported in millivolts.</summary>
