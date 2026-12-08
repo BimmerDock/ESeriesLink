@@ -13,7 +13,11 @@ public sealed class IcomDirectory
     /// <summary>The ITool Radar drops a service after 2 s, which makes it flicker; an ICOM answers every round (1.5 s).</summary>
     public TimeSpan NotRespondingAfter { get; init; } = TimeSpan.FromSeconds(6);
 
-    public TimeSpan ForgetAfter { get; init; } = TimeSpan.FromSeconds(90);
+    /// <summary>
+    /// Long enough to ride out a cable plugged back in or an ICOM restart without losing the card, short enough that an
+    /// unplugged ICOM leaves the list soon (90 s was felt as far too long at the car).
+    /// </summary>
+    public TimeSpan ForgetAfter { get; init; } = TimeSpan.FromSeconds(20);
 
     public event Action<IcomDevice>? Added;
 

@@ -222,27 +222,30 @@ public sealed class IcomDevice
     }
 
     /// <summary>
-    /// The nVM reservation endpoint. The ICOM reports it with its host name (<c>//ICOM0000001:5302/nVM</c>), which does not
-    /// resolve on a workshop PC, so the IP address is used with the reported port and path.
+    /// The nVM reservation endpoint: <c>http://&lt;IP&gt;:5302/nVm</c>, with the port the ICOM reports.
     /// </summary>
+    /// <remarks>
+    /// The ICOM reports it as <c>//ICOM0000001:5302/nVM</c>, but neither its host name (it does not resolve on a workshop PC)
+    /// nor its path can be used: the ICOM Next answers 404 on <c>/nVM</c> and serves the nVM on <c>/nVm</c>, the path of
+    /// the ITool Radar (tried on a real ICOM Next, 2026-12-08).
+    /// </remarks>
+    public const string NvmPath = "/nVm";
+
     public Uri NvmEndpoint
     {
         get
         {
             int port = 5302;
-            string path = "/nVm";
             if (Vci?.Get(IcomAttributes.NvmUrl) is { } url)
             {
                 string rest = url.TrimStart('/');
                 int slash = rest.IndexOf('/');
                 string hostPort = slash < 0 ? rest : rest[..slash];
-                if (slash >= 0)
-                    path = rest[slash..];
                 int colon = hostPort.LastIndexOf(':');
                 if (colon >= 0 && int.TryParse(hostPort.AsSpan(colon + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int p))
                     port = p;
             }
-            return new UriBuilder(Uri.UriSchemeHttp, Address.ToString(), port, path).Uri;
+            return new UriBuilder(Uri.UriSchemeHttp, Address.ToString(), port, NvmPath).Uri;
         }
     }
 

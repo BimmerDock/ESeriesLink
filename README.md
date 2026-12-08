@@ -115,5 +115,6 @@ warranty of any kind.
 
 ## Changelog
 
+- **0.1.2**: reservations go to the ITool Radar's `/nVm` path (the ICOM Next answers 404 on the `/nVM` of its own `NvmUrl`); an unplugged ICOM leaves the list after 20 seconds
 - **0.1.1**: reads the ICOM Next's real `bmw-vci` attribute list (without commas), so reserving works; only the button that applies (Reserve or Release) is shown; the log holds the raw attribute lists of the ICOMs
 - **0.1.0**: first preview: discovery, device cards with car and battery, reserve / release, network and activity pages

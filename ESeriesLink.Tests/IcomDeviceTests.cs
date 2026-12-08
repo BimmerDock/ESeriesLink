@@ -104,11 +104,15 @@ public class IcomDeviceTests
     }
 
     [Fact]
-    public void The_nVM_endpoint_uses_the_IP_with_the_reported_port_and_path()
+    public void The_nVM_endpoint_uses_the_IP_and_port_with_the_ITool_Radar_path()
     {
         var directory = new IcomDirectory();
         var icom = directory.Apply(Report("service:bmw-vci", VciList));
-        Assert.Equal(new Uri("http://169.254.5.120:5302/nVM"), icom.NvmEndpoint);
+        // Not the /nVM of the NvmUrl: the real ICOM Next answers 404 there
+        Assert.Equal("/nVm", icom.NvmEndpoint.AbsolutePath);
+        Assert.Equal(new Uri("http://169.254.5.120:5302/nVm"), icom.NvmEndpoint);
+        Assert.Equal(new Uri("http://169.254.5.120:6000/nVm"),
+            directory.Apply(Report("service:bmw-vci", "(MacAddress=02:00:00:00:00:09)(NvmUrl=//X:6000/nVM)")).NvmEndpoint);
 
         var withoutUrl = directory.Apply(Report("service:bmw-vci", "(IsAllocated=1)", IPAddress.Parse("10.0.0.9")));
         Assert.Equal(new Uri("http://10.0.0.9:5302/nVm"), withoutUrl.NvmEndpoint);

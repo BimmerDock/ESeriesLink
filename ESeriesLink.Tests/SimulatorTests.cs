@@ -66,7 +66,7 @@ public sealed class SimulatorTests : IDisposable
         Assert.Equal(200, reserve.StatusCode);
         Assert.True(icom.IsAllocated);
         Assert.Equal("EXPERT", icom.Owner);
-        Assert.Equal(new SimulatedIcom.NvmRequest("/nVM", "nvmAllocateDevice", "com.nubix.nvm.commands.Allocate", "EXPERT", "127.0.0.1"),
+        Assert.Equal(new SimulatedIcom.NvmRequest("/nVm", "nvmAllocateDevice", "com.nubix.nvm.commands.Allocate", "EXPERT", "127.0.0.1"),
             icom.LastRequest);
         Assert.Equal(AllocationState.Reserved, (await DiscoverAsync()).Allocation);
 
@@ -91,6 +91,16 @@ public sealed class SimulatorTests : IDisposable
         var release = await nvm.ReleaseAsync(device.NvmEndpoint);
         Assert.False(release.Success);
         Assert.Equal("ISTA", icom.Owner);
+    }
+
+    [Fact]
+    public async Task The_path_of_the_NvmUrl_is_not_found_like_on_a_real_ICOM_Next()
+    {
+        var device = await DiscoverAsync();
+        using var once = new NvmClient { MaxAttempts = 1 };
+        var wrong = await once.ReserveAsync(new UriBuilder(device.NvmEndpoint) { Path = "/nVM" }.Uri);
+        Assert.Equal(404, wrong.StatusCode);
+        Assert.False(icom.IsAllocated);
     }
 
     [Fact]

@@ -85,5 +85,7 @@ static partial class Strings
         ("Device.Error.ReleaseRefused", "The ICOM refused to release ({0}). A reservation of ISTA or E-Sys can only be released there.",
             "Az ICOM nem engedte a felszabadítást ({0}). Az ISTA vagy E-Sys foglalását csak ott lehet felszabadítani."),
         ("Device.Error.NoAnswer", "The ICOM did not answer ({0}).", "Az ICOM nem válaszolt ({0})."),
+        ("Device.Error.Unexpected", "The ICOM did not accept the request ({0}). The log file has the details.",
+            "Az ICOM nem fogadta el a kérést ({0}). A részletek a naplófájlban vannak."),
     ];
 }

@@ -145,6 +145,7 @@ public sealed class LinkService : IDisposable
         else
         {
             Activity.Add(Ui.ItemStatus.Error, Localization.Loc.T("Activity.ReserveFailed", name, Reason(result)));
+            LogAnswer(result);
         }
         AskAgain(device);
         return result;
@@ -164,6 +165,7 @@ public sealed class LinkService : IDisposable
         else
         {
             Activity.Add(Ui.ItemStatus.Error, Localization.Loc.T("Activity.ReleaseFailed", name, Reason(result)));
+            LogAnswer(result);
         }
         AskAgain(device);
         return result;
@@ -174,6 +176,13 @@ public sealed class LinkService : IDisposable
         Directory.Devices.Where(d => IsOwn(d) && d.Allocation == AllocationState.Reserved && IsResponding(d)).ToList();
 
     public static string Describe(IcomDevice device) => device.Serial is { } serial ? $"{device.DisplayName} {serial}" : device.DisplayName;
+
+    /// <summary>What the ICOM answered to a failed command, for diagnosing devices that behave differently.</summary>
+    static void LogAnswer(NvmResult result)
+    {
+        if (!string.IsNullOrWhiteSpace(result.Body))
+            Log.Info($"nVM answer to {result.Command}: {result.Body.ReplaceLineEndings(" ")}");
+    }
 
     public static string Reason(NvmResult result) =>
         result.StatusCode is { } code

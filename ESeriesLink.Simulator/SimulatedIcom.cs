@@ -328,7 +328,8 @@ public sealed class SimulatedIcom : IDisposable
         string? owner = Regex.Match(body, "<var name='DeviceOwner'><string>(?<v>[^<]*)</string>").Groups["v"].Value is { Length: > 0 } o ? o : null;
         LastRequest = new NvmRequest(path, function, filePart, owner, clientIp);
 
-        if (!path.Equals("/nVm", StringComparison.OrdinalIgnoreCase))
+        // Case-sensitive like the real ICOM Next, which answers 404 on the /nVM of its own NvmUrl
+        if (path != "/nVm")
             return (404, "");
         lock (gate)
         {

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using ESeriesLink.Core.Icom;
+using ESeriesLink.Core.Nvm;
 using ESeriesLink.Localization;
 using ESeriesLink.Mvvm;
 using ESeriesLink.Services;
@@ -261,7 +262,7 @@ public sealed class DeviceViewModel : ObservableObject
         {
             var result = await link.ReserveAsync(Device);
             if (!result.Success)
-                Error = Loc.T(result.StatusCode != null ? "Device.Error.ReserveRefused" : "Device.Error.NoAnswer", LinkService.Reason(result));
+                Error = Loc.T(ErrorKey(result, "Device.Error.ReserveRefused"), LinkService.Reason(result));
         }
         finally
         {
@@ -278,7 +279,7 @@ public sealed class DeviceViewModel : ObservableObject
         {
             var result = await link.ReleaseAsync(Device);
             if (!result.Success)
-                Error = Loc.T(result.StatusCode != null ? "Device.Error.ReleaseRefused" : "Device.Error.NoAnswer", LinkService.Reason(result));
+                Error = Loc.T(ErrorKey(result, "Device.Error.ReleaseRefused"), LinkService.Reason(result));
         }
         finally
         {
@@ -286,6 +287,17 @@ public sealed class DeviceViewModel : ObservableObject
             Refresh();
         }
     }
+
+    /// <summary>
+    /// HTTP 500 is the ICOM saying no (reserved by someone else, or not an EXPERT reservation); any other status means the
+    /// request itself did not fit, which no other program explains.
+    /// </summary>
+    static string ErrorKey(NvmResult result, string refusedKey) => result.StatusCode switch
+    {
+        null => "Device.Error.NoAnswer",
+        500 => refusedKey,
+        _ => "Device.Error.Unexpected",
+    };
 
     static string Volts(double? volts) => volts is { } v ? v.ToString("0.00", Loc.Instance.Culture) + " V" : "–";
 
