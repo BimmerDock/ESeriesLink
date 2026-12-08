@@ -49,7 +49,11 @@ public sealed class LinkService : IDisposable
         adapterChange.Stop();
         NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
         Ediabas = new EdiabasSync(this);
+        State = new StatePublisher(this);
     }
+
+    /// <summary>The state file for the other BimmerDock apps.</summary>
+    public StatePublisher State { get; }
 
     public IcomDirectory Directory { get; } = new();
 
@@ -256,6 +260,7 @@ public sealed class LinkService : IDisposable
         NetworkChange.NetworkAddressChanged -= OnNetworkAddressChanged;
         timer.Stop();
         adapterChange.Stop();
+        State.Dispose();
         slp.Dispose();
         nvm.Dispose();
     }
