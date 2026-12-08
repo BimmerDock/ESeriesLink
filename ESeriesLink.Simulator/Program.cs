@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using ESeriesLink.Simulator;
 
-// ESeriesLink.Simulator [--legacy] [--no-car] [--reserved] [--bind <ip>] [--slp-port <n>] [--http-port <n>] [--volts <12.4>]
+// ESeriesLink.Simulator [--legacy | --workshop | --opps] [--no-car] [--reserved] [--bind <ip>] [--slp-port <n>] [--http-port <n>] [--volts <12.4>]
 // Runs a pretend ICOM on this PC, so that ESeries Link finds it on any adapter without a real ICOM.
 string? Arg(string name) => args.SkipWhile(a => a != name).Skip(1).FirstOrDefault();
 bool Flag(string name) => args.Contains(name);
@@ -13,6 +13,8 @@ if (Flag("--help") || Flag("-h"))
         ESeries Link ICOM simulator
 
           --legacy           an old ICOM (ivm.agent) instead of an ICOM Next
+          --workshop         a BMW workshop server (SSS with SSH, VNC, SUSE update) instead of an ICOM
+          --opps             an OPPS interface instead of an ICOM
           --no-car           no car connected (no VIN, 0 V)
           --reserved         start reserved by somebody else (ISTA)
           --volts <v>        battery voltage, e.g. 12.1
@@ -27,7 +29,10 @@ if (Flag("--help") || Flag("-h"))
 
 var options = new SimulatedIcomOptions
 {
-    Model = Flag("--legacy") ? SimulatedModel.IcomLegacy : SimulatedModel.IcomNext,
+    Model = Flag("--workshop") ? SimulatedModel.Workshop
+        : Flag("--opps") ? SimulatedModel.Opps
+        : Flag("--legacy") ? SimulatedModel.IcomLegacy
+        : SimulatedModel.IcomNext,
     BindAddress = Arg("--bind") is { } bind ? IPAddress.Parse(bind) : IPAddress.Any,
     SlpPort = Arg("--slp-port") is { } slp ? int.Parse(slp, CultureInfo.InvariantCulture) : 427,
     HttpPort = Arg("--http-port") is { } port ? int.Parse(port, CultureInfo.InvariantCulture) : 5302,

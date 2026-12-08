@@ -14,6 +14,13 @@ public enum SimulatedModel
     IcomNext,
     /// <summary>The old ICOM (A/B/C): bmw-vci + ivm.agent. Its attributes are a guess: no real one was measured yet.</summary>
     IcomLegacy,
+    /// <summary>
+    /// A BMW workshop server (SSS) with its PC services, not an ICOM: for the "other devices" list. The service types are
+    /// the ITool Radar's; the attributes are invented (no real one was measured).
+    /// </summary>
+    Workshop,
+    /// <summary>An OPPS interface, not an ICOM. Type and attributes are a guess.</summary>
+    Opps,
 }
 
 public sealed class SimulatedIcomOptions
@@ -135,9 +142,26 @@ public sealed class SimulatedIcom : IDisposable
         }
     }
 
-    public IReadOnlyList<string> ServiceTypes => options.Model == SimulatedModel.IcomNext
-        ? ["service:bmw-vci", "service:ivm.connector"]
-        : ["service:bmw-vci", "service:ivm.agent"];
+    public IReadOnlyList<string> ServiceTypes => options.Model switch
+    {
+        SimulatedModel.IcomNext => ["service:bmw-vci", "service:ivm.connector"],
+        SimulatedModel.Workshop => ["service:progman.server", "service:ssh", "service:remotedesktop.kde:vnc", "service:you.suse"],
+        SimulatedModel.Opps => ["service:bmw.opps"],
+        _ => ["service:bmw-vci", "service:ivm.agent"],
+    };
+
+    /// <summary>The attributes of the services of a workshop server or OPPS (invented values).</summary>
+    public IReadOnlyList<SlpAttribute>? OtherAttributes(string url, string ip)
+    {
+        SlpAttribute A(string name, string value) => new(name, value);
+        if (url.Contains("progman.server"))
+            return [A("Name", "SSS00001"), A("Version", "3.48.0"), A("IpAddress", ip)];
+        if (url.Contains("opps"))
+            return [A("DevType", "OPPS"), A("Serial", "OPPS0000001"), A("FirmwareRev", "4.2"), A("IpAddress", ip)];
+        if (url.Contains("ssh") || url.Contains("vnc") || url.Contains("you.suse"))
+            return [A("Host", "SSS00001")];
+        return null;
+    }
 
     public IReadOnlyList<SlpAttribute> VciAttributes(string ip)
     {
@@ -264,7 +288,8 @@ public sealed class SimulatedIcom : IDisposable
                 IReadOnlyList<SlpAttribute>? attributes;
                 lock (gate)
                 {
-                    attributes = url.Contains("bmw-vci") ? VciAttributes(ip)
+                    attributes = options.Model is SimulatedModel.Workshop or SimulatedModel.Opps ? OtherAttributes(url, ip)
+                        : url.Contains("bmw-vci") ? VciAttributes(ip)
                         : url.Contains("ivm.") ? IvmAttributes(ip)
                         : null;
                 }

@@ -22,6 +22,32 @@
         </Style>
 
         <!-- The card of one ICOM -->
+        <!-- Every attribute of one SLP service (details of a card) -->
+        <DataTemplate x:Key="ServiceGroupTemplate" DataType="{x:Type vm:ServiceGroup}">
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Margin="0,0,0,6">
+                    <Run Text="{Binding Type, Mode=OneWay}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}"/>
+                    <Run Text="{Binding Address, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                </TextBlock>
+                <ItemsControl ItemsSource="{Binding Attributes}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:AttributeRow}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="AttrName"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource DetailLabelStyle}" Margin="0,1,20,1" Text="{Binding Name}"/>
+                                <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0"
+                                         Background="Transparent" Padding="0" MinHeight="0" FontSize="12"
+                                         FontFamily="{StaticResource MonoFont}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+
         <DataTemplate x:Key="DeviceCardTemplate" DataType="{x:Type vm:DeviceViewModel}">
             <Border Style="{StaticResource CardStyle}" Padding="0" Margin="0,0,0,12">
                 <Border.Resources>
@@ -268,34 +294,74 @@
                     <!-- Every attribute the ICOM sent, per service -->
                     <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="0,0,8,8" Padding="20,14"
                             Visibility="{Binding ShowDetails, Converter={StaticResource BoolToVisibility}}">
-                        <ItemsControl ItemsSource="{Binding Services}" Grid.IsSharedSizeScope="True">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:ServiceGroup}">
-                                    <StackPanel Margin="0,0,0,10">
-                                        <TextBlock Margin="0,0,0,6">
-                                            <Run Text="{Binding Type, Mode=OneWay}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}"/>
-                                            <Run Text="{Binding Address, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                                        </TextBlock>
-                                        <ItemsControl ItemsSource="{Binding Attributes}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate DataType="{x:Type vm:AttributeRow}">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" SharedSizeGroup="AttrName"/>
-                                                            <ColumnDefinition/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <TextBlock Style="{StaticResource DetailLabelStyle}" Margin="0,1,20,1" Text="{Binding Name}"/>
-                                                        <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0"
-                                                                 Background="Transparent" Padding="0" MinHeight="0" FontSize="12"
-                                                                 FontFamily="{StaticResource MonoFont}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Services}" Grid.IsSharedSizeScope="True" ItemTemplate="{StaticResource ServiceGroupTemplate}"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- A device that answers SLP but is not an ICOM: one compact row, details on request -->
+        <DataTemplate x:Key="OtherDeviceTemplate" DataType="{x:Type vm:OtherDeviceViewModel}">
+            <Border Style="{StaticResource CardStyle}" Padding="0" Margin="0,0,0,8">
+                <StackPanel>
+                    <Grid Margin="16,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="8" VerticalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsInterface}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource ESeriesBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsResponding}" Value="False">
+                                            <Setter Property="Background" Value="{StaticResource SilentBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource GlyphStyle}">
+                                        <Setter Property="Text" Value="&#xE7F4;"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsInterface}" Value="True">
+                                                <Setter Property="Text" Value="&#xE839;"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" FontSize="12.5" Margin="0,2,0,0" Text="{Binding Subtitle}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <Border Grid.Column="2" Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="10" Padding="10,3"
+                                Margin="0,0,12,0" VerticalAlignment="Center"
+                                Visibility="{Binding IsResponding, Converter={StaticResource InverseBoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource SilentBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{l:T Other.Silent}" FontSize="12" Margin="6,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <ToggleButton Grid.Column="3" IsChecked="{Binding ShowDetails}" Padding="10,5" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{l:T Device.Details}"/>
+                                <TextBlock Style="{StaticResource GlyphStyle}" FontSize="10" Text="&#xE70D;" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </ToggleButton>
+                    </Grid>
+                    <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="0,0,8,8" Padding="16,12"
+                            Visibility="{Binding ShowDetails, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl ItemsSource="{Binding Services}" Grid.IsSharedSizeScope="True" ItemTemplate="{StaticResource ServiceGroupTemplate}"/>
                     </Border>
                 </StackPanel>
             </Border>
@@ -400,7 +466,7 @@
 
         <!-- Nothing found (yet) -->
         <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80" MaxWidth="560"
-                    Visibility="{Binding HasDevices, Converter={StaticResource InverseBoolToVisibility}}">
+                    Visibility="{Binding HasAnything, Converter={StaticResource InverseBoolToVisibility}}">
             <Grid Width="160" Height="160">
                 <Grid.Triggers>
                     <EventTrigger RoutedEvent="Loaded">
@@ -447,9 +513,19 @@
 
         <!-- The cards -->
         <ScrollViewer Grid.Row="2" Margin="0,20,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                      Visibility="{Binding HasDevices, Converter={StaticResource BoolToVisibility}}">
-            <ItemsControl ItemsSource="{Binding Devices}" ItemTemplate="{StaticResource DeviceCardTemplate}" MaxWidth="1100"
-                          Margin="0,0,0,24" Focusable="False"/>
+                      Visibility="{Binding HasAnything, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel MaxWidth="1100" Margin="0,0,0,24">
+                <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,0,0,16" Text="{l:T Other.OnlyThese}"
+                           Visibility="{Binding OnlyOtherDevices, Converter={StaticResource BoolToVisibility}}"/>
+                <ItemsControl ItemsSource="{Binding Devices}" ItemTemplate="{StaticResource DeviceCardTemplate}" Focusable="False"/>
+
+                <!-- SSS, OPS / OPPS, PCs: found by the same search, not reservable -->
+                <StackPanel Visibility="{Binding HasOtherDevices, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{Binding OtherDevicesTitle}"/>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,0,0,10" TextWrapping="Wrap" Text="{l:T Other.Text}"/>
+                    <ItemsControl ItemsSource="{Binding OtherDevices}" ItemTemplate="{StaticResource OtherDeviceTemplate}" Focusable="False"/>
+                </StackPanel>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </UserControl>

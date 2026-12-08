@@ -57,6 +57,9 @@ it and whether its battery is fit for coding.
   falls below 12.0 V, also with the window in the background.
 - **Activity page**: what was found, reserved, released or went wrong, with copy and log files.
 - **Every raw attribute** the ICOM sends, under *Details*.
+- **Other devices on the network**: SSS servers, OPS / OPPS interfaces, Radiohead heads and the PC services of workshop
+  machines (SSH, VNC, LDAP…) that answer the same search are listed below the ICOMs with all their attributes, like in
+  the ITool Radar (shown only, they cannot be reserved).
 - **Diagnostic report** (*Settings → Troubleshooting*): one text file with the raw answers of every device, the network
   adapters, the recent activity and the log, to send when something does not work.
 - **English and Hungarian**, light and dark theme, update notification, single portable `.exe`, no administrator rights,
@@ -123,6 +126,8 @@ warranty of any kind.
 
 ## Changelog
 
+- **0.3.0** (in progress): other SLP devices of the network (SSS, OPS / OPPS, Radiohead, workshop PC services) are listed
+  below the ICOMs
 - **0.2.0**: the holder of another program's reservation is shown (*Reserved: ISTA*), with no button for a reservation only
   that program can release; a reservation remembered as yours is dropped when the ICOM names another holder; diagnostic report
   under *Settings → Troubleshooting*; battery voltage graph of the last 10 minutes; notification area icon with a

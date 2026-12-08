@@ -58,6 +58,9 @@ alkalmas-e az akkuja a kódolásra.
   alá esik, akkor is, ha az ablak a háttérben van.
 - **Tevékenység oldal**: mi lett megtalálva, lefoglalva, felszabadítva, vagy mi ment félre; másolással és naplófájlokkal.
 - **Minden nyers attribútum**, amit az ICOM küld, a *Részletek* alatt.
+- **Egyéb eszközök a hálózaton**: az ugyanarra a keresésre válaszoló SSS-szerverek, OPS / OPPS interfészek, Radiohead
+  fejek és a műhelyi gépek szolgáltatásai (SSH, VNC, LDAP…) az ICOM-ok alatt jelennek meg az összes attribútumukkal,
+  mint az ITool Radarban (csak megjelennek, foglalni nem lehet őket).
 - **Diagnosztikai jelentés** (*Beállítások → Hibaelhárítás*): egyetlen szövegfájl az eszközök nyers válaszaival, a
   hálózati adapterekkel, a legutóbbi tevékenységgel és a naplóval, hogy el tudd küldeni, ha valami nem működik.
 - **Angol és magyar** felület, világos és sötét téma, frissítésértesítés, egyetlen hordozható `.exe`, rendszergazdai jog,
@@ -125,6 +128,8 @@ Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Hasz
 
 ## Változások
 
+- **0.3.0** (készül): a hálózat egyéb SLP-eszközei (SSS, OPS / OPPS, Radiohead, műhelyi gépek szolgáltatásai) az ICOM-ok
+  alatt megjelennek
 - **0.2.0**: egy másik program foglalásánál a foglaló neve is látszik (*Foglalja: ISTA*), és nincs gomb ahhoz a foglaláshoz,
   amit csak az a program szabadíthat fel; a sajátként megjegyzett foglalás törlődik, ha az ICOM más foglalót nevez meg;
   diagnosztikai jelentés a *Beállítások → Hibaelhárítás* alatt; az utolsó 10 perc akkufeszültség-grafikonja; ikon az
