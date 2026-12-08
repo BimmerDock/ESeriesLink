@@ -10,11 +10,14 @@ namespace ESeriesLink.Tests;
 /// </summary>
 public class IcomDeviceTests
 {
+    /// <summary>
+    /// The shape of the ICOM Next's <c>bmw-vci</c> list on the wire: the groups follow each other without the commas SLP
+    /// requires, with one comma before the IP address (as a real device sent it on 2026-12-08).
+    /// </summary>
     internal const string VciList =
-        "(VciChannel1=EDIABAS:ICOM0000001:6801),(DevClass=BMW-VCI),(AssignedColor=white),(NvmUrl=//ICOM0000001:5302/nVM)," +
-        "(VciChannel2=EDIABAS:ICOM0000001:6802),(IsAllocated=0),(VciChannels=2),(DevType=ICOM-Next)," +
-        "(description=ICOM, I + ME-Actia, IR00000X),(FirmwareRev=126),(MacAddress=02:00:00:12:34:56),(IfhProtocol=RPlus)," +
-        "(IpAddress=169.254.5.120)";
+        "(DevClass=BMW-VCI)(FirmwareRev=126)(MacAddress=02:00:00:12:34:56)(VciChannel1=EDIABAS:ICOM0000001:6801)" +
+        "(VciChannel2=EDIABAS:ICOM0000001:6802)(NvmUrl=//ICOM0000001:5302/nVM)(description=ICOM, I + ME-Actia, IR00000X)" +
+        "(IsAllocated=0)(IfhProtocol=RPlus),(IpAddress=169.254.5.120)(AssignedColor=white)(VciChannels=2)(DevType=ICOM-Next)";
 
     internal const string IvmList =
         "(AccuCapacity=0),(UpdateFlagBoot=Success),(Counter=-2147483613),(NetworkType=0),(Gateway=0x10)," +
@@ -35,7 +38,24 @@ public class IcomDeviceTests
         var attributes = SlpAttributes.Parse(VciList);
         Assert.Equal(13, attributes.Count);
         Assert.Equal("ICOM, I + ME-Actia, IR00000X", attributes.Single(a => a.Name == "description").Value);
-        Assert.Equal("EDIABAS:ICOM0000001:6801", attributes[0].Value);
+        Assert.Equal(new SlpAttribute("DevClass", "BMW-VCI"), attributes[0]);
+        Assert.Equal("0", attributes.Single(a => a.Name == "IsAllocated").Value);
+        Assert.Equal("169.254.5.120", attributes.Single(a => a.Name == "IpAddress").Value);
+    }
+
+    [Theory]
+    [InlineData("(a=1),(b=2),(c=3)")]
+    [InlineData("(a=1)(b=2)(c=3)")]
+    [InlineData("(a=1)(b=2),(c=3)")]
+    [InlineData(" (a=1) , (b=2)(c=3) ")]
+    public void Attribute_groups_with_or_without_commas(string list) =>
+        Assert.Equal([new("a", "1"), new("b", "2"), new("c", "3")], SlpAttributes.Parse(list));
+
+    [Fact]
+    public void Keywords_between_groups_and_an_unclosed_group()
+    {
+        Assert.Equal([new("kw", null), new("a", "1"), new("other", null)], SlpAttributes.Parse("kw(a=1),other"));
+        Assert.Equal([new("a", "1"), new("b", "2")], SlpAttributes.Parse("(a=1)(b=2"));
     }
 
     [Fact]

@@ -13,6 +13,9 @@ public sealed record SlpServiceReport(string ServiceType, IPAddress Address, Loc
 {
     /// <summary>The type without the "service:" prefix, e.g. "bmw-vci".</summary>
     public string ShortType => ServiceType.StartsWith("service:", StringComparison.OrdinalIgnoreCase) ? ServiceType[8..] : ServiceType;
+
+    /// <summary>The attribute list as it came on the wire, for diagnostics.</summary>
+    public string? RawAttributeList { get; init; }
 }
 
 public sealed class SlpClientOptions
@@ -282,7 +285,7 @@ public sealed class SlpClient : IDisposable
                     return;
                 }
                 var report = new SlpServiceReport(request.ServiceType!, from.Address, endpoint.Local,
-                    SlpAttributes.Parse(reply.AttributeList), DateTimeOffset.UtcNow);
+                    SlpAttributes.Parse(reply.AttributeList), DateTimeOffset.UtcNow) { RawAttributeList = reply.AttributeList };
                 ServiceSeen?.Invoke(report);
                 break;
             }

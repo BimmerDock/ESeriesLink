@@ -23,6 +23,7 @@ public sealed class LinkService : IDisposable
     readonly DispatcherTimer adapterChange;
     /// <summary>When this app last reserved a device: an SLP answer on its way before that still says "free".</summary>
     readonly Dictionary<string, DateTimeOffset> reservedAt = [];
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> rawLogged = [];
     bool searching = true;
 
     public LinkService(Dispatcher dispatcher)
@@ -181,6 +182,9 @@ public sealed class LinkService : IDisposable
 
     void OnServiceSeen(SlpServiceReport report)
     {
+        // The raw list once per service and address and run: the log then shows what a device really sends
+        if (report.RawAttributeList is { } raw && rawLogged.TryAdd($"{report.Address}|{report.ServiceType}", 0))
+            Log.Info($"SLP: {report.ServiceType} at {report.Address}: {raw}");
         var device = Directory.Apply(report);
         // Free again although we reserved it: released by another program, or the ICOM was restarted
         if (device.Allocation == AllocationState.Free && IsOwn(device)

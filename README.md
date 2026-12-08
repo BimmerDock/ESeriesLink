@@ -115,4 +115,5 @@ warranty of any kind.
 
 ## Changelog
 
+- **0.1.1**: reads the ICOM Next's real `bmw-vci` attribute list (without commas), so reserving works; only the button that applies (Reserve or Release) is shown; the log holds the raw attribute lists of the ICOMs
 - **0.1.0**: first preview: discovery, device cards with car and battery, reserve / release, network and activity pages

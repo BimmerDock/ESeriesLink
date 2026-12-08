@@ -222,13 +222,15 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal">
-                            <Button Style="{DynamicResource AccentButtonStyle}" Command="{Binding ReserveCommand}" MinWidth="120">
+                            <Button Style="{DynamicResource AccentButtonStyle}" Command="{Binding ReserveCommand}" MinWidth="120"
+                                    Visibility="{Binding ShowRelease, Converter={StaticResource InverseBoolToVisibility}}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE72E;"/>
                                     <TextBlock Text="{l:T Device.Reserve}" Margin="8,0,0,0"/>
                                 </StackPanel>
                             </Button>
-                            <Button Command="{Binding ReleaseCommand}" Margin="8,0,0,0" MinWidth="120">
+                            <Button Command="{Binding ReleaseCommand}" MinWidth="120"
+                                    Visibility="{Binding ShowRelease, Converter={StaticResource BoolToVisibility}}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource GlyphStyle}" FontSize="14" Text="&#xE785;"/>
                                     <TextBlock Text="{l:T Device.Release}" Margin="8,0,0,0"/>

@@ -268,7 +268,9 @@ public sealed class SimulatedIcom : IDisposable
                 // Unknown service: no answer to a multicast, an empty list to a direct question
                 if (attributes == null && request.Flags.HasFlag(SlpFlags.RequestMulticast))
                     return null;
-                return SlpPackets.AttributeReply(request.Xid, SlpAttributes.Format(attributes ?? []), language: request.LanguageTag);
+                // The ICOM Next sends bmw-vci without commas between the attributes (seen on a real device, 2026-12-08)
+                string separator = url.Contains("bmw-vci") && options.Model == SimulatedModel.IcomNext ? "" : ",";
+                return SlpPackets.AttributeReply(request.Xid, SlpAttributes.Format(attributes ?? [], separator), language: request.LanguageTag);
             }
             default:
                 return null;

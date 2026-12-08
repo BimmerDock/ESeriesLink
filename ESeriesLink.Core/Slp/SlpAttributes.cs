@@ -27,9 +27,9 @@ public static class SlpAttributes
             string trimmed = item.Trim();
             if (trimmed.Length == 0)
                 continue;
-            if (trimmed.StartsWith('(') && trimmed.EndsWith(')'))
+            if (trimmed.StartsWith('('))
             {
-                string inner = trimmed[1..^1];
+                string inner = trimmed.EndsWith(')') ? trimmed[1..^1] : trimmed[1..];
                 int eq = inner.IndexOf('=');
                 if (eq < 0)
                     result.Add(new SlpAttribute(Unescape(inner.Trim()), null));
@@ -44,32 +44,53 @@ public static class SlpAttributes
         return result;
     }
 
-    /// <summary>Builds an attribute list (used by the simulator); reserved characters of the values are escaped.</summary>
-    public static string Format(IEnumerable<SlpAttribute> attributes) =>
-        string.Join(",", attributes.Select(a => a.Value == null ? Escape(a.Name) : $"({Escape(a.Name)}={EscapeValue(a.Value)})"));
+    /// <summary>
+    /// Builds an attribute list (used by the simulator); reserved characters of the values are escaped. An empty
+    /// <paramref name="separator"/> gives the comma-less list of the ICOM Next's <c>bmw-vci</c>.
+    /// </summary>
+    public static string Format(IEnumerable<SlpAttribute> attributes, string separator = ",") =>
+        string.Join(separator, attributes.Select(a => a.Value == null ? Escape(a.Name) : $"({Escape(a.Name)}={EscapeValue(a.Value)})"));
 
-    /// <summary>Splits at the commas that are not inside parentheses.</summary>
+    /// <summary>
+    /// The items of the list: every top-level <c>(…)</c> group is one attribute, whether a comma follows it or not, and text
+    /// between them up to a comma or a parenthesis is a keyword.
+    /// </summary>
+    /// <remarks>
+    /// The ICOM Next sends the attributes of <c>bmw-vci</c> without the commas SLP requires between them:
+    /// <c>(DevClass=BMW-VCI)(FirmwareRev=126)(MacAddress=…)</c>. The ITool Radar reads that too.
+    /// </remarks>
     static IEnumerable<string> SplitTopLevel(string list)
     {
-        int depth = 0, start = 0;
-        for (int i = 0; i < list.Length; i++)
+        int i = 0;
+        while (i < list.Length)
         {
-            switch (list[i])
+            char c = list[i];
+            if (c == ',' || char.IsWhiteSpace(c))
             {
-                case '(':
-                    depth++;
-                    break;
-                case ')':
-                    depth = Math.Max(0, depth - 1);
-                    break;
-                case ',' when depth == 0:
-                    yield return list[start..i];
-                    start = i + 1;
-                    break;
+                i++;
+            }
+            else if (c == '(')
+            {
+                // Up to the matching parenthesis; a group that is never closed runs to the end
+                int depth = 0, start = i;
+                for (; i < list.Length; i++)
+                {
+                    if (list[i] == '(')
+                        depth++;
+                    else if (list[i] == ')' && --depth == 0)
+                        break;
+                }
+                i = Math.Min(i + 1, list.Length);
+                yield return list[start..i];
+            }
+            else
+            {
+                int start = i;
+                while (i < list.Length && list[i] != ',' && list[i] != '(')
+                    i++;
+                yield return list[start..i];
             }
         }
-        if (start < list.Length)
-            yield return list[start..];
     }
 
     static string Unescape(string text)

@@ -117,6 +117,9 @@ public sealed class DeviceViewModel : ObservableObject
 
     public string StatusText => Loc.T("Device.Status." + Status);
 
+    /// <summary>Release in place of Reserve: only the button that applies is shown.</summary>
+    public bool ShowRelease => Status is DeviceStatus.Mine or DeviceStatus.Reserved;
+
     public string StatusHint => Status switch
     {
         DeviceStatus.Silent => Loc.T("Device.Hint.Silent", LastSeenText),

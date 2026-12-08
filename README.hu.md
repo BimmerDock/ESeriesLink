@@ -116,4 +116,5 @@ Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Hasz
 
 ## Változások
 
+- **0.1.1**: az ICOM Next valódi `bmw-vci` attribútumlistáját (vesszők nélkül) is helyesen olvassa, így a foglalás működik; csak az éppen érvényes gomb (Foglalás vagy Felszabadítás) látszik; a napló az ICOM-ok nyers attribútumlistáit is tartalmazza
 - **0.1.0**: első előzetes: keresés, eszközkártyák autóval és akkuval, foglalás / felszabadítás, hálózat és tevékenység oldal
