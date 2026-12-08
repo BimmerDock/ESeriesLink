@@ -59,6 +59,15 @@ public sealed class AppSettings
 
     public ExitReleaseAction ExitRelease { get; set; } = ExitReleaseAction.Ask;
 
+    /// <summary>Closing the window keeps the app in the notification area (it is left from the tray menu).</summary>
+    public bool CloseToTray { get; set; } = true;
+
+    /// <summary>Windows notifications: your ICOM stopped answering or was taken, the battery fell below 12.0 V.</summary>
+    public bool Notifications { get; set; } = true;
+
+    /// <summary>The "still running in the notification area" notice was shown once.</summary>
+    public bool TrayNoticeShown { get; set; }
+
     /// <summary>Also search on virtual adapters (VMware, VirtualBox, Hyper-V, VPN), e.g. for an ICOM shared into a VM.</summary>
     public bool SearchVirtualAdapters { get; set; }
 

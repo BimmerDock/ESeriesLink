@@ -33,6 +33,9 @@ public partial class App : Application
         var main = new MainWindow();
         MainWindow = main;
         main.Show();
+        // Started again while running (maybe hidden in the tray): show this one
+        SingleInstance.ShowRequested += () => Dispatcher.BeginInvoke(main.ShowFromTray);
+        SessionEnding += (_, _) => main.SessionEnding = true;
     }
 
     public static void ApplyTheme(ThemeChoice theme)

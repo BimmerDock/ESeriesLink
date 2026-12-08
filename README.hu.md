@@ -42,6 +42,7 @@ alkalmas-e az akkuja a kódolásra.
 - **Interfészenként egy kártya**: típus, sorozatszám, IP-cím, hálózati adapter, MAC-cím, firmware, EDIABAS-csatornák.
 - **Az OBD-csatlakozón lévő autó**: alvázszám, akkufeszültség (KL30) és gyújtás (KL15), DoIP, átjáró.
 - **Akkuellenőrzés**: 12,5 V-tól zöld, 12,5 V alatt sárga (a kódolás kockázatos, programozáshoz töltő kell), 12,0 V alatt piros.
+  Egy kis grafikon mutatja az utolsó 10 perc feszültségét, így látszik, mennyit esett kódolás vagy programozás közben.
 - **Foglalás és felszabadítás** egy kattintással, az ITool Radarral kompatibilisen. Egy másik program vagy gép foglalását
   annak mutatja, a foglaló nevével, ha az ICOM Next közli (pl. *Foglalja: ISTA*), és megjegyzi, melyik foglalás a tiéd,
   újraindítás után is.
@@ -50,6 +51,11 @@ alkalmas-e az akkuja a kódolásra.
 - **Hálózat oldal**: melyik adaptereken keres, az ICOM-hálózat (169.254.x.x) egy pillantásra, a virtuális adapterek
   (VMware, VirtualBox, Hyper-V) kihagyva, hacsak nem kéred, közvetlenül lekérdezett címek router vagy VPN mögötti ICOM-hoz,
   és ellenőrzőlista arra az esetre, ha egy ICOM nem jelenik meg.
+- **Ikon az értesítési területen**: a pöttye egy pillantásra mutatja az állapotot (tiéd lila, szabad zöld, foglalt piros,
+  nincs ICOM szürke); a jobb klikkes menüből foglalhatsz, felszabadíthatsz és kiléphetsz. Az ablak bezárása után ott fut
+  tovább (kikapcsolható).
+- **Windows-értesítések**, ha az ICOM-od nem válaszol, egy másik program átveszi vagy felszabadítja, vagy az akku 12,0 V
+  alá esik, akkor is, ha az ablak a háttérben van.
 - **Tevékenység oldal**: mi lett megtalálva, lefoglalva, felszabadítva, vagy mi ment félre; másolással és naplófájlokkal.
 - **Minden nyers attribútum**, amit az ICOM küld, a *Részletek* alatt.
 - **Diagnosztikai jelentés** (*Beállítások → Hibaelhárítás*): egyetlen szövegfájl az eszközök nyers válaszaival, a
@@ -121,7 +127,8 @@ Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Hasz
 
 - **0.2.0**: egy másik program foglalásánál a foglaló neve is látszik (*Foglalja: ISTA*), és nincs gomb ahhoz a foglaláshoz,
   amit csak az a program szabadíthat fel; a sajátként megjegyzett foglalás törlődik, ha az ICOM más foglalót nevez meg;
-  diagnosztikai jelentés a *Beállítások → Hibaelhárítás* alatt
+  diagnosztikai jelentés a *Beállítások → Hibaelhárítás* alatt; az utolsó 10 perc akkufeszültség-grafikonja; ikon az
+  értesítési területen foglalás / felszabadítás menüvel (az ablak bezárása után ott fut tovább); Windows-értesítések
 - **0.1.2**: a foglalás az ITool Radar `/nVm` címére megy (az ICOM saját `NvmUrl`-jében szereplő `/nVM`-re az ICOM Next 404-et ad); a kihúzott ICOM 20 másodperc után lekerül a listáról
 - **0.1.1**: az ICOM Next valódi `bmw-vci` attribútumlistáját (vesszők nélkül) is helyesen olvassa, így a foglalás működik; csak az éppen érvényes gomb (Foglalás vagy Felszabadítás) látszik; a napló az ICOM-ok nyers attribútumlistáit is tartalmazza
 - **0.1.0**: első előzetes: keresés, eszközkártyák autóval és akkuval, foglalás / felszabadítás, hálózat és tevékenység oldal

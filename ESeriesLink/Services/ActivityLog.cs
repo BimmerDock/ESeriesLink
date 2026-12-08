@@ -18,11 +18,17 @@ public sealed class ActivityLog
 
     public ObservableCollection<ActivityEntry> Entries { get; } = [];
 
-    public void Add(ItemStatus status, string text)
+    /// <summary>An entry worth a Windows notification (see <see cref="Add"/>).</summary>
+    public event Action<ActivityEntry>? Notify;
+
+    /// <param name="notify">Also a Windows notification: something the user must know even with the window in the background.</param>
+    public void Add(ItemStatus status, string text, bool notify = false)
     {
         Entries.Insert(0, new ActivityEntry(DateTime.Now, status, text));
         while (Entries.Count > MaxEntries)
             Entries.RemoveAt(Entries.Count - 1);
+        if (notify)
+            Notify?.Invoke(Entries[0]);
         switch (status)
         {
             case ItemStatus.Error:

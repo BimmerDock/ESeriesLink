@@ -43,42 +43,53 @@ if (Flag("--reserved"))
 Console.WriteLine($"Simulated {options.Model} {options.Serial} – SLP on UDP {icom.SlpPort}, nVM on http://*:{icom.HttpPort}/nVm");
 Console.WriteLine("Keys: R reserve as ISTA / release, C car on/off, I ignition, + / - voltage, Q quit");
 
+// Keys from the console, or the same characters piped in (scripted tests: e.g. "----" lowers the battery in steps)
 if (Console.IsInputRedirected)
 {
+    int c;
+    while ((c = Console.In.Read()) >= 0)
+    {
+        if (!Handle((char)c))
+            return;
+    }
     await Task.Delay(Timeout.Infinite);
     return;
 }
 
-while (true)
+while (Handle(Console.ReadKey(intercept: true).KeyChar))
 {
-    var key = Console.ReadKey(intercept: true).Key;
-    switch (key)
+}
+
+bool Handle(char key)
+{
+    switch (char.ToUpperInvariant(key))
     {
-        case ConsoleKey.Q:
-            return;
-        case ConsoleKey.R:
+        case 'Q':
+            return false;
+        case 'R':
             if (icom.IsAllocated)
                 icom.ReleaseAll();
             else
                 icom.ReserveAsOther();
             Console.WriteLine(icom.IsAllocated ? "Reserved by ISTA" : "Free");
             break;
-        case ConsoleKey.C:
+        case 'C':
             icom.Vin = icom.Vin == null ? "WBA00000000000001" : null;
             icom.BatteryMillivolts = icom.Vin == null ? 0 : 12560;
             Console.WriteLine(icom.Vin == null ? "Car disconnected" : "Car connected");
             break;
-        case ConsoleKey.I:
+        case 'I':
             icom.IgnitionOn = !icom.IgnitionOn;
             Console.WriteLine(icom.IgnitionOn ? "Ignition on" : "Ignition off");
             break;
-        case ConsoleKey.Add or ConsoleKey.OemPlus:
+        case '+' or '=':
             icom.BatteryMillivolts += 200;
             Console.WriteLine($"Battery {icom.BatteryMillivolts / 1000.0:0.00} V");
             break;
-        case ConsoleKey.Subtract or ConsoleKey.OemMinus:
+        case '-' or '_':
             icom.BatteryMillivolts = Math.Max(0, icom.BatteryMillivolts - 200);
             Console.WriteLine($"Battery {icom.BatteryMillivolts / 1000.0:0.00} V");
             break;
     }
+    return true;
 }

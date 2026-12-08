@@ -6,6 +6,15 @@ static partial class Strings
     [
         ("App.Name", "ESeries Link", "ESeries Link"),
 
+        ("Tray.Open", "Open ESeries Link", "ESeries Link megnyitása"),
+        ("Tray.NoIcom", "No ICOM found", "Nincs ICOM"),
+        ("Tray.Reserve", "Reserve {0}", "{0} foglalása"),
+        ("Tray.Release", "Release {0}", "{0} felszabadítása"),
+        ("Tray.Exit", "Exit", "Kilépés"),
+        ("Tray.Notice.Title", "ESeries Link keeps running", "Az ESeries Link tovább fut"),
+        ("Tray.Notice.Text", "It keeps searching and watching your ICOM here in the notification area. Quit from the right-click menu of the icon.",
+            "Itt, az értesítési területen tovább keres és figyeli az ICOM-ot. Kilépni az ikon jobb klikkes menüjéből tudsz."),
+
         ("Nav.Devices", "Interfaces", "Interfészek"),
         ("Nav.Network", "Network", "Hálózat"),
         ("Nav.Activity", "Activity", "Tevékenység"),

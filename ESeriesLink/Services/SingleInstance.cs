@@ -1,46 +1,54 @@
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace ESeriesLink.Services;
 
 /// <summary>
 /// One app per Windows user: two of them would search side by side and could reserve and release the same ICOM
-/// behind each other's back. A second start brings the running one to the front instead.
+/// behind each other's back. A second start brings the running one to the front instead, also when its window is
+/// hidden in the notification area (then it has no main window handle to find, so it is signalled through an event).
 /// </summary>
 static class SingleInstance
 {
-    static Mutex? mutex;
+    const string MutexName = @"Local\BimmerDock.ESeriesLink";
+    const string ShowEventName = @"Local\BimmerDock.ESeriesLink.Show";
 
-    /// <summary>True when this is the only instance; otherwise the running one is brought to the front.</summary>
+    static Mutex? mutex;
+    static EventWaitHandle? showEvent;
+
+    /// <summary>Another start asked the running app to show its window; raised on a background thread.</summary>
+    public static event Action? ShowRequested;
+
+    /// <summary>True when this is the only instance; otherwise the running one is asked to show itself.</summary>
     public static bool Claim()
     {
-        mutex = new Mutex(initiallyOwned: true, @"Local\BimmerDock.ESeriesLink", out bool createdNew);
-        if (createdNew)
-            return true;
-        using var self = Process.GetCurrentProcess();
-        foreach (var other in Process.GetProcessesByName(self.ProcessName))
+        mutex = new Mutex(initiallyOwned: true, MutexName, out bool createdNew);
+        if (!createdNew)
         {
-            using (other)
+            // This start has the foreground: let the running app take it
+            AllowSetForegroundWindow(AsfwAny);
+            if (EventWaitHandle.TryOpenExisting(ShowEventName, out var existing))
             {
-                if (other.Id == self.Id || other.MainWindowHandle == IntPtr.Zero)
-                    continue;
-                ShowWindow(other.MainWindowHandle, IsIconic(other.MainWindowHandle) ? SwRestore : SwShow);
-                SetForegroundWindow(other.MainWindowHandle);
-                break;
+                using (existing)
+                    existing.Set();
             }
+            return false;
         }
-        return false;
+        showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        var listener = new Thread(() =>
+        {
+            while (showEvent.WaitOne())
+                ShowRequested?.Invoke();
+        })
+        {
+            IsBackground = true,
+            Name = "Single instance",
+        };
+        listener.Start();
+        return true;
     }
 
-    const int SwShow = 5;
-    const int SwRestore = 9;
+    const int AsfwAny = -1;
 
     [DllImport("user32.dll")]
-    static extern bool SetForegroundWindow(IntPtr window);
-
-    [DllImport("user32.dll")]
-    static extern bool ShowWindow(IntPtr window, int command);
-
-    [DllImport("user32.dll")]
-    static extern bool IsIconic(IntPtr window);
+    static extern bool AllowSetForegroundWindow(int processId);
 }

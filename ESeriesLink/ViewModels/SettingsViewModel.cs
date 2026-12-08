@@ -80,6 +80,26 @@ public sealed class SettingsViewModel : PageViewModel
         set { if (value) SetExit(ExitReleaseAction.Keep); }
     }
 
+    public bool CloseToTray
+    {
+        get => AppSettings.Current.CloseToTray;
+        set
+        {
+            AppSettings.Current.CloseToTray = value;
+            AppSettings.Save();
+        }
+    }
+
+    public bool Notifications
+    {
+        get => AppSettings.Current.Notifications;
+        set
+        {
+            AppSettings.Current.Notifications = value;
+            AppSettings.Save();
+        }
+    }
+
     public string DataFolder => AppInfo.DataFolder;
 
     public ICommand OpenDataFolderCommand { get; }

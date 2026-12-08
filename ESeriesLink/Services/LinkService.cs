@@ -200,7 +200,7 @@ public sealed class LinkService : IDisposable
             && (!reservedAt.TryGetValue(device.Key, out var at) || DateTimeOffset.UtcNow - at > TimeSpan.FromSeconds(5)))
         {
             SetOwn(device, false);
-            Activity.Add(Ui.ItemStatus.Warning, Localization.Loc.T("Activity.FreedElsewhere", Describe(device)));
+            Activity.Add(Ui.ItemStatus.Warning, Localization.Loc.T("Activity.FreedElsewhere", Describe(device)), notify: true);
         }
         // Remembered as ours, but the ICOM names another owner (ISTA, E-Sys): ours ended (released elsewhere, ICOM
         // restarted, or the app was ended without releasing) and somebody else reserved it since
@@ -208,7 +208,7 @@ public sealed class LinkService : IDisposable
             && device.ReservationOwner is { } owner && !owner.Equals(NvmClient.Owner, StringComparison.OrdinalIgnoreCase))
         {
             SetOwn(device, false);
-            Activity.Add(Ui.ItemStatus.Warning, Localization.Loc.T("Activity.TakenBy", Describe(device), owner));
+            Activity.Add(Ui.ItemStatus.Warning, Localization.Loc.T("Activity.TakenBy", Describe(device), owner), notify: true);
         }
     }
 

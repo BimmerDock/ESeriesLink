@@ -157,6 +157,17 @@ public sealed class DeviceViewModel : ObservableObject
 
     public string BatteryText => Volts(Device.Kl30Voltage);
 
+    /// <summary>The battery voltage of the last 10 minutes, for the graph under it.</summary>
+    public VoltageHistory VoltageHistory { get; } = new();
+
+    public int VoltageRevision => VoltageHistory.Revision;
+
+    public bool HasVoltageHistory => VoltageHistory.Samples.Count > 0;
+
+    public string VoltageRangeText => VoltageHistory.Min is { } min && VoltageHistory.Max is { } max
+        ? Loc.T("Device.VoltageRange", (int)Math.Ceiling(VoltageHistory.Shown(DateTimeOffset.UtcNow).TotalMinutes - 0.01), Volts(min), Volts(max))
+        : "";
+
     public VoltageLevel IgnitionLevel => Device.IgnitionLevel;
 
     public string IgnitionText => Device.Kl15Voltage is { } v
@@ -229,8 +240,10 @@ public sealed class DeviceViewModel : ObservableObject
         string name = LinkService.Describe(Device);
         if (responding != wasResponding)
         {
+            // A notification only when it is ours: the work with INPA or NCS Expert stops
             link.Activity.Add(responding ? ItemStatus.Info : ItemStatus.Warning,
-                Loc.T(responding ? "Activity.Answering" : "Activity.Silent", name));
+                Loc.T(responding ? "Activity.Answering" : "Activity.Silent", name),
+                notify: !responding && IsOwn && Device.Allocation == AllocationState.Reserved);
             wasResponding = responding;
         }
         if (responding)
@@ -247,6 +260,9 @@ public sealed class DeviceViewModel : ObservableObject
 
             if (Device.Vin != lastVin)
             {
+                // Another car: its battery has nothing to do with the last one's
+                if (Device.Vin != null && lastVin != null)
+                    VoltageHistory.Clear();
                 if (Device.Vin != null)
                     link.Activity.Add(ItemStatus.Info, Loc.T("Activity.CarConnected", name, Device.Vin));
                 else if (Device.Ivm != null)
@@ -254,10 +270,14 @@ public sealed class DeviceViewModel : ObservableObject
                 lastVin = Device.Vin;
             }
 
+            if (Device.Kl30Voltage is { } volts && volts >= IcomDevice.OffVoltage)
+                VoltageHistory.Add(DateTimeOffset.UtcNow, volts);
+
             var battery = Device.BatteryLevel;
             if (battery != lastBattery && battery is VoltageLevel.Low or VoltageLevel.Critical && battery > lastBattery)
                 link.Activity.Add(battery == VoltageLevel.Critical ? ItemStatus.Error : ItemStatus.Warning,
-                    Loc.T(battery == VoltageLevel.Critical ? "Activity.VoltageCritical" : "Activity.VoltageLow", name, BatteryText));
+                    Loc.T(battery == VoltageLevel.Critical ? "Activity.VoltageCritical" : "Activity.VoltageLow", name, BatteryText),
+                    notify: battery == VoltageLevel.Critical);
             lastBattery = battery;
         }
 

@@ -10,7 +10,13 @@ public partial class MainWindow : Window
 {
     readonly LinkService link;
     readonly MainViewModel viewModel;
+    readonly TrayIcon tray;
     bool closingChecked;
+    /// <summary>Quitting for real (tray menu, Windows shutdown), not just closing the window into the tray.</summary>
+    bool exiting;
+
+    /// <summary>Windows is shutting down or the user logs off: close at once, without questions.</summary>
+    public bool SessionEnding { get; set; }
 
     public MainWindow()
     {
@@ -18,6 +24,7 @@ public partial class MainWindow : Window
         link = new LinkService(Dispatcher);
         viewModel = new MainViewModel(link);
         DataContext = viewModel;
+        tray = new TrayIcon(this, viewModel.Devices, link);
 
         // Size and position from the last session, limited to what the current screens offer
         WindowPlacement.Apply(this, AppSettings.Current.Window);
@@ -42,8 +49,47 @@ public partial class MainWindow : Window
         };
     }
 
+    /// <summary>Brings the window back from the tray (or from behind other windows).</summary>
+    public void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    /// <summary>Quits from the tray menu, with the question about the reserved ICOMs.</summary>
+    public void ExitFromTray()
+    {
+        exiting = true;
+        if (link.OwnReserved().Count > 0 && AppSettings.Current.ExitRelease == ExitReleaseAction.Ask)
+            ShowFromTray();
+        Close();
+    }
+
     protected override async void OnClosing(CancelEventArgs e)
     {
+        if (!exiting && !SessionEnding && AppSettings.Current.CloseToTray)
+        {
+            // Keeps searching and keeps the reservations in the notification area
+            e.Cancel = true;
+            AppSettings.Current.Window = WindowPlacement.Capture(this);
+            AppSettings.Save();
+            Hide();
+            if (!AppSettings.Current.TrayNoticeShown)
+            {
+                tray.ShowTrayNotice();
+                AppSettings.Current.TrayNoticeShown = true;
+                AppSettings.Save();
+            }
+            return;
+        }
+        if (SessionEnding)
+        {
+            closingChecked = true;
+            if (link.OwnReserved().Count > 0)
+                Log.Info("Windows is shutting down with ICOM(s) still reserved by this app");
+        }
         if (!closingChecked)
         {
             // The ICOM keeps a reservation after the app is gone: nobody else could use it until it is released
@@ -57,6 +103,7 @@ public partial class MainWindow : Window
                 if (answer == MessageBoxResult.Cancel)
                 {
                     e.Cancel = true;
+                    exiting = false;
                     return;
                 }
                 action = answer == MessageBoxResult.Yes ? ExitReleaseAction.Release : ExitReleaseAction.Keep;
@@ -77,7 +124,10 @@ public partial class MainWindow : Window
                 IsEnabled = true;
                 if (failed.Count > 0 && MessageBox.Show(this, Loc.T("Exit.ReleaseFailed", string.Join(", ", failed)), Loc.T("App.Name"),
                         MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
+                {
+                    exiting = false;
                     return;
+                }
                 closingChecked = true;
                 Close();
                 return;
@@ -86,8 +136,10 @@ public partial class MainWindow : Window
                 Log.Info($"Closing with {own.Count} ICOM(s) still reserved by this app");
         }
 
-        AppSettings.Current.Window = WindowPlacement.Capture(this);
+        if (IsVisible)
+            AppSettings.Current.Window = WindowPlacement.Capture(this);
         AppSettings.Save();
+        tray.Dispose();
         link.Dispose();
         base.OnClosing(e);
     }

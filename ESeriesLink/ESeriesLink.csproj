@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <!-- Only for the notification area icon (NotifyIcon); WPF has none -->
+    <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
 
@@ -32,6 +34,9 @@
   <ItemGroup>
     <!-- WPF leaves System.IO out of the implicit usings (Path clashes with System.Windows.Shapes.Path) -->
     <Using Include="System.IO" />
+    <!-- Windows Forms only serves the tray icon: keep its names (Application, MessageBox, Button…) out of the WPF code -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 
   <ItemGroup>

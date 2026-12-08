@@ -36,6 +36,18 @@
                 </Grid>
             </Border>
 
+            <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:T Settings.Tray}"/>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <CheckBox IsChecked="{Binding CloseToTray}">
+                        <TextBlock TextWrapping="Wrap" Text="{l:T Settings.Tray.Close}"/>
+                    </CheckBox>
+                    <CheckBox Margin="0,8,0,0" IsChecked="{Binding Notifications}">
+                        <TextBlock TextWrapping="Wrap" Text="{l:T Settings.Tray.Notifications}"/>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
             <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:T Settings.Exit}"/>
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>

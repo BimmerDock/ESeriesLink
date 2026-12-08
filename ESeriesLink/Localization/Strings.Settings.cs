@@ -11,6 +11,11 @@ static partial class Strings
         ("Settings.Theme.Dark", "Dark", "Sötét"),
 
         ("Settings.Exit", "When the app closes", "Az app bezárásakor"),
+        ("Settings.Tray", "Notification area", "Értesítési terület"),
+        ("Settings.Tray.Close", "Closing the window keeps the app running in the notification area (quit from the icon's menu)",
+            "Az ablak bezárása után az app az értesítési területen fut tovább (kilépés az ikon menüjéből)"),
+        ("Settings.Tray.Notifications", "Windows notifications: your ICOM stopped answering or was taken over, the battery fell below 12.0 V",
+            "Windows-értesítések: az ICOM-od nem válaszol vagy más vette át, az akku 12,0 V alá esett"),
         ("Settings.Exit.Text",
             "An ICOM stays reserved after the app is closed, and no other program or PC can use it until it is released.",
             "Az ICOM az app bezárása után is foglalt marad, és amíg fel nem szabadítják, más program vagy gép nem használhatja."),

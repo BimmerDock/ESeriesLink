@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:l="clr-namespace:ESeriesLink.Localization"
              xmlns:vm="clr-namespace:ESeriesLink.ViewModels"
+             xmlns:ui="clr-namespace:ESeriesLink.Ui"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:DevicesViewModel}">
     <UserControl.Resources>
@@ -108,6 +109,21 @@
                                         <ColumnDefinition Width="28"/>
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <!-- How the battery held up in the last minutes -->
+                                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,24,0"
+                                                Visibility="{Binding HasVoltageHistory, Converter={StaticResource BoolToVisibility}}">
+                                        <ui:VoltageGraph Height="56" History="{Binding VoltageHistory}" Revision="{Binding VoltageRevision}"
+                                                         ToolTip="{l:T Device.VoltageGraph}"
+                                                         LineBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                                         GridBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                                         LowBrush="{DynamicResource SystemFillColorCautionBrush}"
+                                                         CriticalBrush="{DynamicResource SystemFillColorCriticalBrush}"/>
+                                        <TextBlock Style="{StaticResource CaptionStyle}" Margin="0,4,0,0" Text="{Binding VoltageRangeText}"/>
+                                    </StackPanel>
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Device.Battery}"/>
                                         <TextBlock Style="{StaticResource VoltageTextStyle}" Text="{Binding BatteryText}"/>
