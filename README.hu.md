@@ -67,6 +67,10 @@ alkalmas-e az akkuja a kódolásra.
   felszabadításkor visszaállítja az előző interfészt (ha nem volt, Offline-ra). Minden módosítás előtt mentés készül ide:
   `C:\ProgramData\BimmerDock\Backups`, ugyanazzal a kóddal, mint az [ESeries Switch](https://github.com/BimmerDock/ESeriesSwitch)
   ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)).
+- **Együttműködik az [E-Series ⇄ ISTA+ Switch-csel](https://github.com/BimmerDock/ESeriesSwitch)** (1.7.0-tól): a Link
+  kiírja, amit lát, a `C:\ProgramData\BimmerDock\link-state.json` fájlba; a Switch élőben mutatja az ICOM-odat, a foglalását
+  és az akkut, egy kattintással beírja a lefoglalt ICOM címét, és ISTA+-ra váltás előtt figyelmeztet, ha a Link még
+  foglalja az ICOM-ot.
 - **Diagnosztikai jelentés** (*Beállítások → Hibaelhárítás*): egyetlen szövegfájl az eszközök nyers válaszaival, a
   hálózati adapterekkel, a legutóbbi tevékenységgel és a naplóval, hogy el tudd küldeni, ha valami nem működik.
 - **Angol és magyar** felület, világos és sötét téma, frissítésértesítés, egyetlen hordozható `.exe`, rendszergazdai jog,
@@ -134,8 +138,9 @@ Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Hasz
 
 ## Változások
 
-- **0.3.0** (készül): a hálózat egyéb SLP-eszközei (SSS, OPS / OPPS, Radiohead, műhelyi gépek szolgáltatásai) az ICOM-ok
-  alatt megjelennek; az EDIABAS követi a lefoglalt ICOM-ot (cím, átállítás ICOM-ra, visszaállítás felszabadításkor)
+- **0.3.0**: a hálózat egyéb SLP-eszközei (SSS, OPS / OPPS, Radiohead, műhelyi gépek szolgáltatásai) az ICOM-ok alatt
+  megjelennek; E-szériás módban az EDIABAS követi a lefoglalt ICOM-ot (cím, átállítás ICOM-ra, visszaállítás
+  felszabadításkor); állapotfájl az E-Series ⇄ ISTA+ Switch 1.7.0-nak (élő ICOM-panel, ISTA+-figyelmeztetés)
 - **0.2.0**: egy másik program foglalásánál a foglaló neve is látszik (*Foglalja: ISTA*), és nincs gomb ahhoz a foglaláshoz,
   amit csak az a program szabadíthat fel; a sajátként megjegyzett foglalás törlődik, ha az ICOM más foglalót nevez meg;
   diagnosztikai jelentés a *Beállítások → Hibaelhárítás* alatt; az utolsó 10 perc akkufeszültség-grafikonja; ikon az

@@ -66,6 +66,10 @@ it and whether its battery is fit for coding.
   previous interface back (Offline if there was none). Every change is backed up to `C:\ProgramData\BimmerDock\Backups`
   first, with the same code as the [ESeries Switch](https://github.com/BimmerDock/ESeriesSwitch)
   ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)).
+- **Works with the [E-Series ⇄ ISTA+ Switch](https://github.com/BimmerDock/ESeriesSwitch)** (1.7.0 or newer): the Link
+  writes what it sees into `C:\ProgramData\BimmerDock\link-state.json`; the Switch shows your ICOM, its reservation and the
+  battery live, writes the reserved ICOM's address with one click, and warns before switching to ISTA+ while the Link still
+  holds the ICOM.
 - **Diagnostic report** (*Settings → Troubleshooting*): one text file with the raw answers of every device, the network
   adapters, the recent activity and the log, to send when something does not work.
 - **English and Hungarian**, light and dark theme, update notification, single portable `.exe`, no administrator rights,
@@ -132,8 +136,9 @@ warranty of any kind.
 
 ## Changelog
 
-- **0.3.0** (in progress): other SLP devices of the network (SSS, OPS / OPPS, Radiohead, workshop PC services) are listed
-  below the ICOMs; EDIABAS follows the reserved ICOM (address, switch to ICOM, restore on release)
+- **0.3.0**: other SLP devices of the network (SSS, OPS / OPPS, Radiohead, workshop PC services) are listed below the
+  ICOMs; EDIABAS follows the reserved ICOM in E-series mode (address, switch to ICOM, restore on release); a state file for
+  the E-Series ⇄ ISTA+ Switch 1.7.0 (live ICOM panel, ISTA+ warning)
 - **0.2.0**: the holder of another program's reservation is shown (*Reserved: ISTA*), with no button for a reservation only
   that program can release; a reservation remembered as yours is dropped when the ICOM names another holder; diagnostic report
   under *Settings → Troubleshooting*; battery voltage graph of the last 10 minutes; notification area icon with a
