@@ -104,7 +104,8 @@ it and whether its battery is fit for coding.
 - **Reservation**: an HTTP `POST` to the ICOM's nVM service (TCP port 5302) with the same request the ITool Radar sends
   (owner `EXPERT`), so either program can release a reservation of the other. A reservation of ISTA or E-Sys can only be
   released there.
-- Settings and log files are in `%LOCALAPPDATA%\ESeriesLink`.
+- Settings and log files are in `%LOCALAPPDATA%\ESeriesLink`. Logs older than 30 days are removed when the app starts, and so
+  are EDIABAS backups older than 30 days (the newest 5 of every file are always kept).
 
 ## Development
 
@@ -137,6 +138,8 @@ warranty of any kind.
 
 ## Changelog
 
+- **0.4.1** (in progress): logs and EDIABAS backups are kept 30 days (the newest 5 backups of every file always), older
+  ones are removed at start
 - **0.4.0**: command pipe for the other BimmerDock apps: the E-Series ⇄ ISTA+ Switch reserves and releases
   the ICOM through the Link, and releases it before switching to ISTA+
 - **0.3.0**: other SLP devices of the network (SSS, OPS / OPPS, Radiohead, workshop PC services) are listed below the

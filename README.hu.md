@@ -106,7 +106,8 @@ alkalmas-e az akkuja a kódolásra.
 - **Foglalás**: HTTP `POST` az ICOM nVM-szolgáltatásának (TCP 5302-es port), ugyanazzal a kéréssel, amit az ITool Radar küld
   (tulajdonos: `EXPERT`), így bármelyik program felszabadíthatja a másik foglalását. Az ISTA vagy E-Sys foglalását csak ott
   lehet felszabadítani.
-- A beállítások és a naplófájlok helye: `%LOCALAPPDATA%\ESeriesLink`.
+- A beállítások és a naplófájlok helye: `%LOCALAPPDATA%\ESeriesLink`. A 30 napnál régebbi naplók induláskor törlődnek, és a
+  30 napnál régebbi EDIABAS-mentések is (fájlonként az 5 legújabb mindig megmarad).
 
 ## Fejlesztés
 
@@ -140,6 +141,8 @@ Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Hasz
 
 ## Változások
 
+- **0.4.1** (készül): a naplók és az EDIABAS-mentések 30 napig maradnak meg (fájlonként az 5 legújabb mentés mindig),
+  a régebbiek induláskor törlődnek
 - **0.4.0**: parancscsatorna (named pipe) a többi BimmerDock-appnak: az E-Series ⇄ ISTA+ Switch a Linken
   keresztül foglalja és szabadítja fel az ICOM-ot, és ISTA+-ra váltás előtt felszabadítja
 - **0.3.0**: a hálózat egyéb SLP-eszközei (SSS, OPS / OPPS, Radiohead, műhelyi gépek szolgáltatásai) az ICOM-ok alatt

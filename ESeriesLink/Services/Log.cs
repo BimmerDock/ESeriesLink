@@ -1,8 +1,14 @@
 namespace ESeriesLink.Services;
 
-/// <summary>A small file log: one file per day in %LOCALAPPDATA%\ESeriesLink\Logs, the last 10 are kept.</summary>
+/// <summary>
+/// A small file log: one file per day in %LOCALAPPDATA%\ESeriesLink\Logs. Files older than <see cref="MaxAge"/> are
+/// removed at every start, so the logs never fill the disk.
+/// </summary>
 public static class Log
 {
+    /// <summary>How long a day's log is kept.</summary>
+    public static readonly TimeSpan MaxAge = TimeSpan.FromDays(30);
+
     static readonly object Gate = new();
 
     public static string Folder { get; } = Path.Combine(AppInfo.DataFolder, "Logs");
@@ -21,9 +27,7 @@ public static class Log
         try
         {
             Directory.CreateDirectory(Folder);
-            foreach (var old in new DirectoryInfo(Folder).GetFiles("ESeriesLink_*.log")
-                         .OrderByDescending(f => f.Name).Skip(10))
-                old.Delete();
+            RemoveOld(new DirectoryInfo(Folder), DateTime.Now - MaxAge);
         }
         catch (IOException)
         {
@@ -32,6 +36,28 @@ public static class Log
         {
         }
         Info($"ESeries Link {AppInfo.VersionText} started ({Environment.OSVersion}, {(Environment.Is64BitProcess ? "64" : "32")}-bit process)");
+    }
+
+    /// <summary>Removes the day files older than the limit (by the day in their name).</summary>
+    internal static int RemoveOld(DirectoryInfo folder, DateTime limit)
+    {
+        int removed = 0;
+        foreach (var file in folder.GetFiles("ESeriesLink_*.log"))
+        {
+            var day = file.Name["ESeriesLink_".Length..^".log".Length];
+            if (!DateTime.TryParseExact(day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out var date) || date >= limit.Date)
+                continue;
+            try
+            {
+                file.Delete();
+                removed++;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+        return removed;
     }
 
     static void Write(string level, string message)

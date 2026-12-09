@@ -15,6 +15,13 @@ public partial class App : Application
             return;
         }
         Log.Start();
+        // The EDIABAS backups (C:\ProgramData\BimmerDock\Backups) are kept 30 days, the newest 5 of each file always
+        _ = Task.Run(() =>
+        {
+            int removed = BimmerDock.Ediabas.BackupCleanup.Prune(BimmerDock.Ediabas.IniFile.BackupDirectory, BimmerDock.Ediabas.BackupCleanup.DefaultMaxAge);
+            if (removed > 0)
+                Log.Info($"{removed} EDIABAS backups older than 30 days removed");
+        });
         DispatcherUnhandledException += OnUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             Log.Error("Unhandled exception", args.ExceptionObject as Exception);
