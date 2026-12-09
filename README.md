@@ -137,7 +137,7 @@ warranty of any kind.
 
 ## Changelog
 
-- **0.4.0** (in progress): command pipe for the other BimmerDock apps: the E-Series ⇄ ISTA+ Switch reserves and releases
+- **0.4.0**: command pipe for the other BimmerDock apps: the E-Series ⇄ ISTA+ Switch reserves and releases
   the ICOM through the Link, and releases it before switching to ISTA+
 - **0.3.0**: other SLP devices of the network (SSS, OPS / OPPS, Radiohead, workshop PC services) are listed below the
   ICOMs; EDIABAS follows the reserved ICOM in E-series mode (address, switch to ICOM, restore on release); a state file for

@@ -140,7 +140,7 @@ Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Hasz
 
 ## Változások
 
-- **0.4.0** (készül): parancscsatorna (named pipe) a többi BimmerDock-appnak: az E-Series ⇄ ISTA+ Switch a Linken
+- **0.4.0**: parancscsatorna (named pipe) a többi BimmerDock-appnak: az E-Series ⇄ ISTA+ Switch a Linken
   keresztül foglalja és szabadítja fel az ICOM-ot, és ISTA+-ra váltás előtt felszabadítja
 - **0.3.0**: a hálózat egyéb SLP-eszközei (SSS, OPS / OPPS, Radiohead, műhelyi gépek szolgáltatásai) az ICOM-ok alatt
   megjelennek; E-szériás módban az EDIABAS követi a lefoglalt ICOM-ot (cím, átállítás ICOM-ra, visszaállítás
