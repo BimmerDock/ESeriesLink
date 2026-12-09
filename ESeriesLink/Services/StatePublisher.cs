@@ -63,6 +63,7 @@ public sealed class StatePublisher : IDisposable
         ProcessId = Environment.ProcessId,
         Running = running,
         Searching = link.IsSearching,
+        CommandPipe = running ? link.Commands.PipeName : null,
         Devices = link.Directory.Devices.Where(d => d.IsIcom).Select(ToShared).ToList(),
     };
 

@@ -70,7 +70,9 @@ alkalmas-e az akkuja a kódolásra.
 - **Együttműködik az [E-Series ⇄ ISTA+ Switch-csel](https://github.com/BimmerDock/ESeriesSwitch)** (1.7.0-tól): a Link
   kiírja, amit lát, a `C:\ProgramData\BimmerDock\link-state.json` fájlba; a Switch élőben mutatja az ICOM-odat, a foglalását
   és az akkut, egy kattintással beírja a lefoglalt ICOM címét, és ISTA+-ra váltás előtt figyelmeztet, ha a Link még
-  foglalja az ICOM-ot.
+  foglalja az ICOM-ot. A Link 0.4-től a Switch a Linken keresztül foglalni és felszabadítani is tud (ISTA+-ra váltás előtt
+  is felszabadítja); minden ilyen kérés bekerül a *Tevékenység* oldalra, azzal, hogy ki kérte. Csak a saját
+  Windows-felhasználód küldhet ilyet.
 - **Diagnosztikai jelentés** (*Beállítások → Hibaelhárítás*): egyetlen szövegfájl az eszközök nyers válaszaival, a
   hálózati adapterekkel, a legutóbbi tevékenységgel és a naplóval, hogy el tudd küldeni, ha valami nem működik.
 - **Angol és magyar** felület, világos és sötét téma, frissítésértesítés, egyetlen hordozható `.exe`, rendszergazdai jog,
@@ -138,6 +140,8 @@ Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Hasz
 
 ## Változások
 
+- **0.4.0** (készül): parancscsatorna (named pipe) a többi BimmerDock-appnak: az E-Series ⇄ ISTA+ Switch a Linken
+  keresztül foglalja és szabadítja fel az ICOM-ot, és ISTA+-ra váltás előtt felszabadítja
 - **0.3.0**: a hálózat egyéb SLP-eszközei (SSS, OPS / OPPS, Radiohead, műhelyi gépek szolgáltatásai) az ICOM-ok alatt
   megjelennek; E-szériás módban az EDIABAS követi a lefoglalt ICOM-ot (cím, átállítás ICOM-ra, visszaállítás
   felszabadításkor); állapotfájl az E-Series ⇄ ISTA+ Switch 1.7.0-nak (élő ICOM-panel, ISTA+-figyelmeztetés)

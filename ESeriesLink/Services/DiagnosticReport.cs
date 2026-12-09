@@ -42,6 +42,7 @@ public static class DiagnosticReport
             ? $"on, other interface: {settings.EdiabasSwitch}, restore on release: {(settings.EdiabasRestoreOnRelease ? "yes" : "no")}"
             : "off");
         Line(text, "EDIABAS state", link.Ediabas.Describe());
+        Line(text, "Command pipe", link.Commands.PipeName ?? "not open");
 
         Section(text, "Network adapters (IPv4, up)");
         var searched = link.Adapters.Select(a => a.ToString()).ToHashSet();

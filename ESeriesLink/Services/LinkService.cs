@@ -49,8 +49,12 @@ public sealed class LinkService : IDisposable
         adapterChange.Stop();
         NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
         Ediabas = new EdiabasSync(this);
+        Commands = new CommandServer(this, dispatcher);
         State = new StatePublisher(this);
     }
+
+    /// <summary>The command pipe: the other BimmerDock apps reserve and release through it.</summary>
+    public CommandServer Commands { get; }
 
     /// <summary>The state file for the other BimmerDock apps.</summary>
     public StatePublisher State { get; }
@@ -260,6 +264,7 @@ public sealed class LinkService : IDisposable
         NetworkChange.NetworkAddressChanged -= OnNetworkAddressChanged;
         timer.Stop();
         adapterChange.Stop();
+        Commands.Dispose();
         State.Dispose();
         slp.Dispose();
         nvm.Dispose();
