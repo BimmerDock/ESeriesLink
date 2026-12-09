@@ -141,7 +141,7 @@ Expert, Tool32, WinKFP és ITool Radar nevek a jogtulajdonosaik védjegyei. Hasz
 
 ## Változások
 
-- **0.4.1** (készül): a naplók és az EDIABAS-mentések 30 napig maradnak meg (fájlonként az 5 legújabb mentés mindig),
+- **0.4.1**: a naplók és az EDIABAS-mentések 30 napig maradnak meg (fájlonként az 5 legújabb mentés mindig),
   a régebbiek induláskor törlődnek
 - **0.4.0**: parancscsatorna (named pipe) a többi BimmerDock-appnak: az E-Series ⇄ ISTA+ Switch a Linken
   keresztül foglalja és szabadítja fel az ICOM-ot, és ISTA+-ra váltás előtt felszabadítja

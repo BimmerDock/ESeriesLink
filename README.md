@@ -138,7 +138,7 @@ warranty of any kind.
 
 ## Changelog
 
-- **0.4.1** (in progress): logs and EDIABAS backups are kept 30 days (the newest 5 backups of every file always), older
+- **0.4.1**: logs and EDIABAS backups are kept 30 days (the newest 5 backups of every file always), older
   ones are removed at start
 - **0.4.0**: command pipe for the other BimmerDock apps: the E-Series ⇄ ISTA+ Switch reserves and releases
   the ICOM through the Link, and releases it before switching to ISTA+
