@@ -17,7 +17,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="ESeries Link: egy ICOM Next az autó alvázszámával és akkufeszültségével, lefoglalva az E-szériás toolokhoz">
+  <a href="https://github.com/BimmerDock/ESeriesLink/releases/latest/download/ESeriesLink.exe"><b>⬇️ ESeriesLink.exe letöltése</b></a> · <a href="https://github.com/BimmerDock/ESeriesLink/releases">összes kiadás</a>
+</p>
+
+<p align="center">
+  <img src="docs/banner-hu.png" alt="ESeries Link: egy ICOM Next az autó alvázszámával és akkufeszültségével, lefoglalva az E-szériás toolokhoz">
 </p>
 
 ---
@@ -37,46 +41,76 @@ alkalmas-e az akkuja a kódolásra.
 
 ## Funkciók
 
+<p align="center">
+  <img src="docs/features-hu.png" alt="Az ESeries Link funkciói: minden ICOM-ot megtalál, foglalás és felszabadítás, akkufigyelés, az autó adatai, az EDIABAS követi, tálcaikon és értesítések, együttműködés a Switch-csel, ingyenes és hordozható">
+</p>
+
+### Az ICOM
+
 - **Megtalál minden ICOM-ot** a gép hálózatain, másodperceken belül, és élőben tartja a listát (1,5 másodpercenként egy
   keresési kör), akkor is, ha az ICOM újraindulás után új IP-címet kap.
-- **Interfészenként egy kártya**: típus, sorozatszám, IP-cím, hálózati adapter, MAC-cím, firmware, EDIABAS-csatornák.
-- **Az OBD-csatlakozón lévő autó**: alvázszám, akkufeszültség (KL30) és gyújtás (KL15), DoIP, átjáró.
-- **Akkuellenőrzés**: 12,5 V-tól zöld, 12,5 V alatt sárga (a kódolás kockázatos, programozáshoz töltő kell), 12,0 V alatt piros.
-  Egy kis grafikon mutatja az utolsó 10 perc feszültségét, így látszik, mennyit esett kódolás vagy programozás közben.
-- **Foglalás és felszabadítás** egy kattintással, az ITool Radarral kompatibilisen. Egy másik program vagy gép foglalását
-  annak mutatja, a foglaló nevével, ha az ICOM Next közli (pl. *Foglalja: ISTA*), és megjegyzi, melyik foglalás a tiéd,
-  újraindítás után is.
+- **Interfészenként egy kártya**: típus, sorozatszám, IP-cím, hálózati adapter, MAC-cím, firmware, EDIABAS-csatornák, a
+  *Részletek* alatt pedig minden nyers attribútum, amit az ICOM küld.
+- **Foglalás és felszabadítás** egy kattintással, az ITool Radarral kompatibilisen. Más program vagy gép foglalásánál a
+  foglaló nevét is mutatja, ha az ICOM Next közli (pl. *Foglalja: ISTA*). Megjegyzi, melyik foglalás a tiéd, újraindítás
+  után is.
 - **Nem marad lefoglalva ICOM**: bezáráskor megkérdezi, felszabadítsa-e az általad foglaltakat (vagy a beállítás szerint
   mindig felszabadítja / foglalva hagyja őket).
-- **Hálózat oldal**: melyik adaptereken keres, az ICOM-hálózat (169.254.x.x) egy pillantásra, a virtuális adapterek
-  (VMware, VirtualBox, Hyper-V) kihagyva, hacsak nem kéred, közvetlenül lekérdezett címek router vagy VPN mögötti ICOM-hoz,
-  és ellenőrzőlista arra az esetre, ha egy ICOM nem jelenik meg.
+
+### Az autó
+
+- **Ami az OBD-csatlakozón van**: alvázszám, akkufeszültség (KL30), gyújtás (KL15), DoIP, átjáró.
+- **Akkuellenőrzés** kódolás előtt, az utolsó 10 perc grafikonjával, így látszik, mennyit esett a feszültség kódolás vagy
+  programozás közben:
+
+  | Akku | |
+  |---|---|
+  | 🟢 legalább 12,5 V | alkalmas a kódolásra |
+  | 🟡 12,5 V alatt | a kódolás kockázatos, programozáshoz töltő kell |
+  | 🔴 12,0 V alatt | ne kódolj és ne programozz, előbb köss rá töltőt |
+
+### Az EDIABAS és a Switch
+
+- **Az EDIABAS követi az ICOM-ot** (csak E-szériás módban):
+  - foglaláskor az ICOM címe bekerül az EDIABAS-ba (`Rplus.ini`, ICOM-on átmenő ENET-nél `[XEthernet]`), és naprakész is
+    marad;
+  - ha az EDIABAS Offline, K+DCAN vagy ENET-kábel módban van, az ICOM kártyája rákérdez, átállítsa-e ICOM-ra (vagy minden
+    alkalommal magától megteszi, lásd *Beállítások*);
+  - felszabadításkor visszaállítja az előző interfészt (ha nem volt, Offline-ra);
+  - minden módosítás előtt mentés készül ide: `C:\ProgramData\BimmerDock\Backups`.
+- **Együttműködik az [E-Series ⇄ ISTA+ Switch-csel](https://github.com/BimmerDock/ESeriesSwitch)** ([részletek lentebb](#együtt-az-e-series--ista-switch-csel)).
+
+### Ami körülötte van
+
 - **Ikon az értesítési területen**: a pöttye egy pillantásra mutatja az állapotot (tiéd lila, szabad zöld, foglalt piros,
   nincs ICOM szürke); a jobb klikkes menüből foglalhatsz, felszabadíthatsz és kiléphetsz. Az ablak bezárása után ott fut
   tovább (kikapcsolható).
 - **Windows-értesítések**, ha az ICOM-od nem válaszol, egy másik program átveszi vagy felszabadítja, vagy az akku 12,0 V
   alá esik, akkor is, ha az ablak a háttérben van.
+- **Hálózat oldal**: melyik adaptereken keres, a virtuálisak (VMware, VirtualBox, Hyper-V) kihagyva, hacsak nem kéred,
+  közvetlenül lekérdezett címek router vagy VPN mögötti ICOM-hoz, és ellenőrzőlista arra az esetre, ha egy ICOM nem jelenik meg.
 - **Tevékenység oldal**: mi lett megtalálva, lefoglalva, felszabadítva, vagy mi ment félre; másolással és naplófájlokkal.
-- **Minden nyers attribútum**, amit az ICOM küld, a *Részletek* alatt.
-- **Egyéb eszközök a hálózaton**: az ugyanarra a keresésre válaszoló SSS-szerverek, OPS / OPPS interfészek, Radiohead
-  fejek és a műhelyi gépek szolgáltatásai (SSH, VNC, LDAP…) az ICOM-ok alatt jelennek meg az összes attribútumukkal,
-  mint az ITool Radarban (csak megjelennek, foglalni nem lehet őket).
-- **Az EDIABAS követi az ICOM-ot** (csak E-szériás módban): foglaláskor az ICOM címe bekerül az EDIABAS-ba (`Rplus.ini`,
-  ICOM-on átmenő ENET-nél `[XEthernet]`), és naprakész is marad; ha az EDIABAS Offline, K+DCAN vagy ENET-kábel módban
-  van, az ICOM kártyája rákérdez, átállítsa-e ICOM-ra (vagy minden alkalommal magától megteszi, lásd *Beállítások*);
-  felszabadításkor visszaállítja az előző interfészt (ha nem volt, Offline-ra). Minden módosítás előtt mentés készül ide:
-  `C:\ProgramData\BimmerDock\Backups`, ugyanazzal a kóddal, mint az [ESeries Switch](https://github.com/BimmerDock/ESeriesSwitch)
-  ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)).
-- **Együttműködik az [E-Series ⇄ ISTA+ Switch-csel](https://github.com/BimmerDock/ESeriesSwitch)** (1.7.0-tól): a Link
-  kiírja, amit lát, a `C:\ProgramData\BimmerDock\link-state.json` fájlba; a Switch élőben mutatja az ICOM-odat, a foglalását
-  és az akkut, egy kattintással beírja a lefoglalt ICOM címét, és ISTA+-ra váltás előtt figyelmeztet, ha a Link még
-  foglalja az ICOM-ot. A Link 0.4-től a Switch a Linken keresztül foglalni és felszabadítani is tud (ISTA+-ra váltás előtt
-  is felszabadítja); minden ilyen kérés bekerül a *Tevékenység* oldalra, azzal, hogy ki kérte. Csak a saját
-  Windows-felhasználód küldhet ilyet.
-- **Diagnosztikai jelentés** (*Beállítások → Hibaelhárítás*): egyetlen szövegfájl az eszközök nyers válaszaival, a
-  hálózati adapterekkel, a legutóbbi tevékenységgel és a naplóval, hogy el tudd küldeni, ha valami nem működik.
-- **Angol és magyar** felület, világos és sötét téma, frissítésértesítés, egyetlen hordozható `.exe`, rendszergazdai jog,
-  Java és telepítés nélkül.
+- **Egyéb eszközök a hálózaton**: az SSS-szerverek, OPS / OPPS interfészek, Radiohead fejek és a műhelyi gépek
+  szolgáltatásai (SSH, VNC, LDAP…) az ICOM-ok alatt látszanak, mint az ITool Radarban (foglalni nem lehet őket).
+- **Diagnosztikai jelentés** (*Beállítások → Hibaelhárítás*): egyetlen szövegfájl mindennel, ami a hibakereséshez kell.
+- **Magyar és angol** felület, világos és sötét téma, frissítésértesítés, egyetlen hordozható `.exe`, Java, telepítés és
+  rendszergazdai jog nélkül.
+
+## Képernyőképek
+
+| Tiéd az ICOM, az autó alkalmas a kódolásra | Alacsony akku, és az EDIABAS még nem ICOM-on áll |
+|---|---|
+| <img src="docs/interfaces-hu.png" alt="Két ICOM Next a sötét témában, az elsőt te foglaltad"> | <img src="docs/ediabas-hu.png" alt="Piros akkufigyelmeztetés, és a kérdés, hogy átállítsa-e az EDIABAS-t ICOM-ra"> |
+
+| Az ISTA foglalja, alatta az egyéb eszközök | Hol keres, és mit érdemes megnézni |
+|---|---|
+| <img src="docs/reserved-hu.png" alt="Az ISTA által foglalt ICOM alacsony akkufeszültséggel, alatta egy műhelyszerver"> | <img src="docs/network-hu.png" alt="A Hálózat oldal az adapterekkel és az ellenőrzőlistával"> |
+
+| Mi történt, és mikor | Beállítások |
+|---|---|
+| <img src="docs/activity-hu.png" alt="A Tevékenység oldal: megtalálva, lefoglalva, az EDIABAS-cím beírva"> | <img src="docs/settings-hu.png" alt="A beállítások: nyelv, téma, értesítések, bezárás, EDIABAS"> |
+
+> A képeken szimulált ICOM-ok láthatók, a rajtuk szereplő alvázszámok, sorozatszámok és MAC-címek kitaláltak.
 
 ## Követelmények
 
@@ -88,12 +122,30 @@ alkalmas-e az akkuja a kódolásra.
 
 ## Letöltés és használat
 
-1. Töltsd le az `ESeriesLink.exe`-t a [legutóbbi kiadásból](https://github.com/BimmerDock/ESeriesLink/releases/latest), és indítsd el.
+1. Töltsd le az [`ESeriesLink.exe`](https://github.com/BimmerDock/ESeriesLink/releases/latest/download/ESeriesLink.exe)-t a [legutóbbi kiadásból](https://github.com/BimmerDock/ESeriesLink/releases/latest), és indítsd el.
 2. Csatlakoztasd az ICOM-ot az autóhoz és a géphez. Kb. egy percen belül a Windows automatikus 169.254.x.x címet ad az
    adapternek, és megjelenik az ICOM.
 3. Nézd meg az akkufeszültséget, majd kattints a **Foglalás** gombra.
 4. Indítsd el az INPA-t, NCS Expertet, Tool32-t vagy WinKFP-t.
 5. Ha végeztél, kattints a **Felszabadítás** gombra (vagy bízd az appra bezáráskor).
+
+> A **Windows SmartScreen** az első indításkor figyelmeztethet, mert az exe nincs aláírva. Kattints a *További információ* →
+> *Futtatás mindenképpen* lehetőségre.
+
+## Együtt az E-Series ⇄ ISTA+ Switch-csel
+
+Az [E-Series ⇄ ISTA+ Switch](https://github.com/BimmerDock/ESeriesSwitch) egy gépet vált át a régi E-szériás toolok és az
+ISTA+ között. Ha mindkét app fut:
+
+| | Ettől |
+|---|---|
+| A Switch élőben mutatja az ICOM-odat, a foglalását és az akkut, és egy kattintással beírja a lefoglalt ICOM címét | Switch 1.7.0 |
+| ISTA+-ra váltás előtt figyelmeztet, ha a Link még foglalja az ICOM-ot | Switch 1.7.0 |
+| A Linken keresztül foglalja és szabadítja fel az ICOM-ot, ISTA+-ra váltás előtt is | Switch 1.8.0, Link 0.4.0 |
+
+A Link a `C:\ProgramData\BimmerDock\link-state.json` fájlba írja ki, amit lát. A Switch minden kérése bekerül a
+*Tevékenység* oldalra, azzal, hogy ki kérte, és csak a saját Windows-felhasználód küldhet ilyet. Az EDIABAS-t mindkét app
+ugyanazzal a kóddal módosítja ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)).
 
 ## Hogyan működik
 
@@ -108,6 +160,11 @@ alkalmas-e az akkuja a kódolásra.
   lehet felszabadítani.
 - A beállítások és a naplófájlok helye: `%LOCALAPPDATA%\ESeriesLink`. A 30 napnál régebbi naplók induláskor törlődnek, és a
   30 napnál régebbi EDIABAS-mentések is (fájlonként az 5 legújabb mindig megmarad).
+
+## A többi BimmerDock app
+
+- [E-Series ⇄ ISTA+ Switch](https://github.com/BimmerDock/ESeriesSwitch): egy kattintás a régi E-szériás toolok és az ISTA+ között.
+- [ESeries Wiring](https://github.com/BimmerDock/ESeriesWiring): a saját BMW WDS-ed kapcsolási rajzai, gyorsan és kereshetően.
 
 ## Fejlesztés
 

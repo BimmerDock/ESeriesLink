@@ -17,7 +17,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="ESeries Link: an ICOM Next with the car's VIN and battery voltage, reserved for the E-series tools">
+  <a href="https://github.com/BimmerDock/ESeriesLink/releases/latest/download/ESeriesLink.exe"><b>⬇️ Download ESeriesLink.exe</b></a> · <a href="https://github.com/BimmerDock/ESeriesLink/releases">all releases</a>
+</p>
+
+<p align="center">
+  <img src="docs/banner.png" alt="ESeries Link: an ICOM Next with the car's VIN and battery voltage, reserved for the E-series tools">
 </p>
 
 ---
@@ -37,44 +41,74 @@ it and whether its battery is fit for coding.
 
 ## Features
 
+<p align="center">
+  <img src="docs/features.png" alt="ESeries Link features: finds every ICOM, reserve and release, battery guard, the car on the socket, EDIABAS follows, tray and notifications, works with the Switch, free and portable">
+</p>
+
+### The ICOM
+
 - **Finds every ICOM** on the PC's networks within seconds and keeps the list live (a search round every 1.5 seconds), also
   for an ICOM that gets a new IP address after a restart.
-- **One card per interface**: model, serial number, IP address, network adapter, MAC address, firmware, EDIABAS channels.
-- **The car on the OBD socket**: VIN, battery voltage (KL30) and ignition (KL15), DoIP, gateway.
-- **Battery check**: green from 12.5 V, yellow below 12.5 V (coding is risky, programming needs a charger), red below 12.0 V.
-  A small graph shows the voltage of the last 10 minutes, so a drop during coding or flashing is easy to see.
-- **Reserve and release** with one click, compatible with the ITool Radar. Reservations of another program or PC are shown
-  as such, with the name of the holder when the ICOM Next tells it (e.g. *Reserved: ISTA*), and the app remembers which
-  reservations are yours, even after a restart.
+- **One card per interface**: model, serial number, IP address, network adapter, MAC address, firmware, EDIABAS channels, and
+  under *Details* every raw attribute the ICOM sends.
+- **Reserve and release** with one click, compatible with the ITool Radar. A reservation of another program or PC is shown
+  with the name of its holder when the ICOM Next tells it (e.g. *Reserved: ISTA*). The app remembers which reservations are
+  yours, even after a restart.
 - **Never forgets an ICOM reserved**: on exit it asks whether to release the ones you reserved (or always releases / keeps
   them, as you choose).
-- **Network page**: which adapters are searched, the ICOM network (169.254.x.x) at a glance, virtual adapters (VMware,
-  VirtualBox, Hyper-V) left out unless you want them, addresses to ask directly for an ICOM behind a router or VPN, and a
-  checklist for when an ICOM is not found.
+
+### The car
+
+- **What is on the OBD socket**: VIN, battery voltage (KL30), ignition (KL15), DoIP, gateway.
+- **Battery check** before coding, with a graph of the last 10 minutes, so a drop during coding or flashing is easy to see:
+
+  | Battery | |
+  |---|---|
+  | 🟢 12.5 V or more | fit for coding |
+  | 🟡 below 12.5 V | coding is risky, programming needs a charger |
+  | 🔴 below 12.0 V | do not code or program, connect a charger first |
+
+### EDIABAS and the Switch
+
+- **EDIABAS follows the ICOM** (E-series mode only):
+  - reserving an ICOM writes its address into EDIABAS (`Rplus.ini`, or `[XEthernet]` for ENET through the ICOM) and keeps it
+    current;
+  - if EDIABAS is set to Offline, K+DCAN or an ENET cable, the ICOM's card asks whether to switch it to ICOM (or does it
+    every time, see *Settings*);
+  - releasing the ICOM sets the previous interface back (Offline if there was none);
+  - every change is backed up to `C:\ProgramData\BimmerDock\Backups` first.
+- **Works with the [E-Series ⇄ ISTA+ Switch](https://github.com/BimmerDock/ESeriesSwitch)** ([details below](#with-the-e-series--ista-switch)).
+
+### Around it
+
 - **Notification area icon**: its dot shows the state at a glance (yours violet, free green, taken red, none grey); reserve,
   release and quit from its right-click menu. Closing the window keeps the app running there (can be turned off).
 - **Windows notifications** when your ICOM stops answering, another program takes it over or frees it, or the battery
   falls below 12.0 V, also with the window in the background.
+- **Network page**: which adapters are searched, virtual ones (VMware, VirtualBox, Hyper-V) left out unless you want them,
+  addresses to ask directly for an ICOM behind a router or VPN, and a checklist for when an ICOM is not found.
 - **Activity page**: what was found, reserved, released or went wrong, with copy and log files.
-- **Every raw attribute** the ICOM sends, under *Details*.
 - **Other devices on the network**: SSS servers, OPS / OPPS interfaces, Radiohead heads and the PC services of workshop
-  machines (SSH, VNC, LDAP…) that answer the same search are listed below the ICOMs with all their attributes, like in
-  the ITool Radar (shown only, they cannot be reserved).
-- **EDIABAS follows the ICOM** (E-series mode only): reserving an ICOM writes its address into EDIABAS (`Rplus.ini`, or
-  `[XEthernet]` for ENET through the ICOM) and keeps it current; if EDIABAS is set to Offline, K+DCAN or an ENET cable,
-  the ICOM's card asks whether to switch it to ICOM (or does it every time, see *Settings*); releasing the ICOM sets the
-  previous interface back (Offline if there was none). Every change is backed up to `C:\ProgramData\BimmerDock\Backups`
-  first, with the same code as the [ESeries Switch](https://github.com/BimmerDock/ESeriesSwitch)
-  ([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)).
-- **Works with the [E-Series ⇄ ISTA+ Switch](https://github.com/BimmerDock/ESeriesSwitch)** (1.7.0 or newer): the Link
-  writes what it sees into `C:\ProgramData\BimmerDock\link-state.json`; the Switch shows your ICOM, its reservation and the
-  battery live, writes the reserved ICOM's address with one click, and warns before switching to ISTA+ while the Link still
-  holds the ICOM. From Link 0.4 the Switch can also reserve and release through the Link (and release it before switching
-  to ISTA+); every such request is logged on the *Activity* page with who asked. Only your own Windows user can send them.
-- **Diagnostic report** (*Settings → Troubleshooting*): one text file with the raw answers of every device, the network
-  adapters, the recent activity and the log, to send when something does not work.
-- **English and Hungarian**, light and dark theme, update notification, single portable `.exe`, no administrator rights,
-  no Java, no installation.
+  machines (SSH, VNC, LDAP…) are listed below the ICOMs, like in the ITool Radar (shown only, they cannot be reserved).
+- **Diagnostic report** (*Settings → Troubleshooting*): one text file with everything needed when something does not work.
+- **English and Hungarian**, light and dark theme, update notification, a single portable `.exe`, no Java, no installation,
+  no administrator rights.
+
+## Screenshots
+
+| The ICOM is yours, the car is fit for coding | Low battery, and EDIABAS not set to ICOM yet |
+|---|---|
+| <img src="docs/interfaces.png" alt="Two ICOM Next interfaces in the dark theme, the first one reserved by you"> | <img src="docs/ediabas.png" alt="A red battery warning and the question whether to switch EDIABAS to ICOM"> |
+
+| Reserved by ISTA, and the other devices | Where it searches, and what to check |
+|---|---|
+| <img src="docs/reserved.png" alt="An ICOM reserved by ISTA with a low battery warning, and a workshop server below it"> | <img src="docs/network.png" alt="The Network page with the adapters and the checklist"> |
+
+| What happened, and when | Settings |
+|---|---|
+| <img src="docs/activity.png" alt="The Activity page: found, reserved, EDIABAS address written"> | <img src="docs/settings.png" alt="The settings: language, theme, notifications, closing, EDIABAS"> |
+
+> The pictures show simulated ICOMs. The VINs, serial numbers and MAC addresses in them are made up.
 
 ## Requirements
 
@@ -86,12 +120,29 @@ it and whether its battery is fit for coding.
 
 ## Download and usage
 
-1. Download `ESeriesLink.exe` from the [latest release](https://github.com/BimmerDock/ESeriesLink/releases/latest) and start it.
+1. Download [`ESeriesLink.exe`](https://github.com/BimmerDock/ESeriesLink/releases/latest/download/ESeriesLink.exe) from the [latest release](https://github.com/BimmerDock/ESeriesLink/releases/latest) and start it.
 2. Connect the ICOM to the car and to the PC. Within about a minute Windows gives the adapter an automatic 169.254.x.x
    address and the ICOM appears.
 3. Check the battery voltage, then click **Reserve**.
 4. Start INPA, NCS Expert, Tool32 or WinKFP.
 5. When you are done, click **Release** (or let the app do it when it closes).
+
+> **Windows SmartScreen** may warn you on the first start because the exe is not code-signed. Click *More info* → *Run anyway*.
+
+## With the E-Series ⇄ ISTA+ Switch
+
+The [E-Series ⇄ ISTA+ Switch](https://github.com/BimmerDock/ESeriesSwitch) changes one PC between the old E-series tools and
+ISTA+. When both apps run:
+
+| | From |
+|---|---|
+| The Switch shows your ICOM, its reservation and the battery live, and writes the reserved ICOM's address with one click | Switch 1.7.0 |
+| It warns before switching to ISTA+ while the Link still holds the ICOM | Switch 1.7.0 |
+| It reserves and releases the ICOM through the Link, also before switching to ISTA+ | Switch 1.8.0, Link 0.4.0 |
+
+The Link writes what it sees into `C:\ProgramData\BimmerDock\link-state.json`. Every request of the Switch is logged on the
+*Activity* page with who asked, and only your own Windows user can send them. Both apps change EDIABAS with the same code
+([BimmerDock.Common](https://github.com/BimmerDock/BimmerDock.Common)).
 
 ## How it works
 
@@ -106,6 +157,11 @@ it and whether its battery is fit for coding.
   released there.
 - Settings and log files are in `%LOCALAPPDATA%\ESeriesLink`. Logs older than 30 days are removed when the app starts, and so
   are EDIABAS backups older than 30 days (the newest 5 of every file are always kept).
+
+## The other BimmerDock apps
+
+- [E-Series ⇄ ISTA+ Switch](https://github.com/BimmerDock/ESeriesSwitch): one click between the legacy E-series tools and ISTA+.
+- [ESeries Wiring](https://github.com/BimmerDock/ESeriesWiring): the wiring diagrams of your own BMW WDS, fast and searchable.
 
 ## Development
 
